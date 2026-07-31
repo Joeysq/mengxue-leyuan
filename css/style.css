@@ -1027,6 +1027,54 @@ html, body {
   cursor: pointer;
 }
 
+/* ===== Profile Settings ===== */
+.profile-settings {
+  margin: 0 20px 12px;
+}
+.profile-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  background: var(--white);
+  border-radius: var(--radius-md);
+  border: 1px solid #F0EBE6;
+}
+.profile-item.disabled {
+  opacity: 0.55;
+}
+.profile-label {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  width: 50px;
+}
+.profile-value {
+  flex: 1;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  color: var(--text-main);
+}
+.profile-value.locked {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  user-select: none;
+}
+.profile-lock {
+  font-size: 14px;
+  margin-left: 8px;
+  opacity: 0.5;
+}
+.profile-hint {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 8px;
+  margin: 0;
+}
+
 /* ===== Toast ===== */
 .toast {
   position: fixed;
