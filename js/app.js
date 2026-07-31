@@ -600,8 +600,6 @@ document.querySelectorAll('.char-voice').forEach(function(btn) {
   });
 });
 
-});
-
 // ===== 思维训练 Logic =====
 var thinkPuzzles = [
   { seq: '🔴 🔵 🔴 🔵 🔴 ?', opts: ['🔵', '🔴', '🟡', '🟢'], ans: 0, hint: '红蓝交替出现，所以下一个是...' },
