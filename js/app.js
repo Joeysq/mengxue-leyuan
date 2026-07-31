@@ -121,27 +121,72 @@ miniPlayerPlay.addEventListener('click', function() {
 
 miniPlayerClose.addEventListener('click', hideMiniPlayer);
 
-// ===== Module Card to Tab Mapping =====
-var moduleTabMap = {
-  '汉字学习': 'learn',
-  '算术天地': 'learn',
-  '思维训练': 'learn',
-  '英语启蒙': 'english',
-  '古诗100首': 'learn',
-  '每日拓展': 'learn'
+// ===== Scroll to section helper =====
+function scrollToSection(sectionId) {
+  var el = document.getElementById(sectionId);
+  if (!el) return;
+  // Ensure parent is scrolled to top first
+  var container = document.querySelector('.tab-content-area');
+  if (container) container.scrollTop = 0;
+  setTimeout(function() {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 250);
+}
+
+// ===== Module Card to Section Mapping =====
+var moduleSectionMap = {
+  '汉字学习': { tab: 'learn', section: null, icon: '📝' },
+  '算术天地': { tab: 'learn', section: 'section-math', icon: '🔢' },
+  '思维训练': { tab: 'learn', section: 'section-thinking', icon: '🧩' },
+  '英语启蒙': { tab: 'english', section: null, icon: '🔤' },
+  '古诗100首': { tab: 'learn', section: 'section-poems', icon: '🏮' },
+  '每日拓展': { tab: null, section: null, icon: '🌟' }
 };
+
+// ===== Daily Facts for 每日拓展 =====
+var dailyFacts = [
+  { title: '为什么天空是蓝色的？', body: '太阳光由红橙黄绿蓝靛紫七种颜色组成。当阳光穿过大气层时，蓝色光被空气散射得最厉害，所以我们看到的天空是蓝色的！傍晚时阳光穿过更厚的大气层，蓝光被散射掉了，所以夕阳是红色的。' },
+  { title: '彩虹为什么有七种颜色？', body: '阳光看起来是白色的，但其实包含了很多颜色！下雨后，空气中的小水滴像三棱镜一样把阳光分解成了七种颜色：红、橙、黄、绿、青、蓝、紫。这就是我们看到的彩虹！' },
+  { title: '蝴蝶是怎么长大的？', body: '蝴蝶的一生有四个阶段：卵 → 毛毛虫 → 蛹 → 蝴蝶。毛毛虫会不停地吃树叶，长大后把自己包成蛹，最后破茧而出，变成美丽的蝴蝶！这个过程叫做"变态发育"。' },
+  { title: '鸟儿为什么会飞？', body: '鸟儿能飞有三个原因：1. 它们的骨头是中空的，非常轻；2. 它们有强壮的翅膀肌肉；3. 它们的身体是流线型的，可以减少空气阻力。飞机就是模仿鸟儿设计的哦！' },
+  { title: '为什么月亮会变形？', body: '月亮自己不会发光，它反射的是太阳光。月亮绕着地球转的时候，我们能看到太阳照亮的部分在变化。当我们看到整个亮面时就是满月（十五），看到一半就是上弦月或下弦月。' }
+];
+
+function openDailyFact() {
+  var fact = dailyFacts[Math.floor(Math.random() * dailyFacts.length)];
+  var html = '<div class="video-detail-section"><h4 class="video-detail-heading">❓ ' + fact.title + '</h4>' +
+    '<p class="video-detail-text">' + fact.body + '</p></div>' +
+    '<button class="pow-read-btn" onclick="closeModal()">👍 知道啦，真有趣！</button>';
+  openModal('🌟 每日拓展 · 小知识', html);
+}
 
 // ===== Module Card Click =====
 document.querySelectorAll('.module-card').forEach(function(card) {
   card.addEventListener('click', function() {
-    var name = this.dataset.module || this.querySelector('.module-name').textContent;
-    var targetTab = moduleTabMap[name];
-    if (targetTab) {
-      switchTab(targetTab);
-      showToast('正在打开 ' + name + '...');
+    var name = this.dataset.module || this.querySelector('.module-name').textContent.trim();
+    var info = moduleSectionMap[name];
+    if (!info) { showToast('🚧 功能准备中...'); return; }
+
+    if (name === '每日拓展') {
+      openDailyFact();
+      return;
+    }
+
+    if (info.tab) {
+      switchTab(info.tab);
+      if (info.section) {
+        scrollToSection(info.section);
+      }
+      showToast(info.icon + ' 正在打开 ' + name + '...');
     }
   });
 });
+
+// Add section ID to math section in learn tab
+(function addMathAnchor() {
+  var mathHeader = document.querySelector('#tab-learn .learn-header:nth-of-type(2)');
+  if (mathHeader) mathHeader.id = 'section-math';
+})();
 
 // ===== 算术天地 Logic =====
 var mathCorrect = 0;
@@ -274,13 +319,32 @@ document.querySelectorAll('.english-sidebar-item').forEach(function(item, idx) {
   });
 });
 
-// ===== SSS Song Category Tags =====
+// ===== SSS Song Category Tags (with real filtering) =====
+var songFilter = 'all';
 document.querySelectorAll('.tag-item').forEach(function(tag) {
   tag.addEventListener('click', function() {
     document.querySelectorAll('.tag-item').forEach(function(t) { t.classList.remove('active'); });
     this.classList.add('active');
-    var cat = this.textContent.replace(/^[^\u4e00-\u9fa5]+/, '').trim();
-    showToast('\uD83D\uDD0D 筛选分类: ' + cat);
+    var raw = this.textContent.replace(/^[^\u4e00-\u9fa5]+/, '').trim();
+    var catMap = { '全部': 'all', '动物': 'animal', '数字': 'number', '颜色': 'color', '身体': 'body', '食物': 'food' };
+    songFilter = catMap[raw] || 'all';
+
+    var visible = 0;
+    document.querySelectorAll('.song-card').forEach(function(card) {
+      if (songFilter === 'all') {
+        card.classList.remove('filtered-out');
+        visible++;
+      } else {
+        var cats = card.dataset.cat || '';
+        if (cats.indexOf(songFilter) >= 0) {
+          card.classList.remove('filtered-out');
+          visible++;
+        } else {
+          card.classList.add('filtered-out');
+        }
+      }
+    });
+    showToast('🔍 筛选结果: ' + visible + ' 首');
   });
 });
 
@@ -535,6 +599,177 @@ document.querySelectorAll('.char-voice').forEach(function(btn) {
     showToast('\uD83D\uDD0A 发音: ' + bigChar);
   });
 });
+
+});
+
+// ===== 思维训练 Logic =====
+var thinkPuzzles = [
+  { seq: '🔴 🔵 🔴 🔵 🔴 ?', opts: ['🔵', '🔴', '🟡', '🟢'], ans: 0, hint: '红蓝交替出现，所以下一个是...' },
+  { seq: '⭐ 🌙 ⭐ 🌙 ⭐ ?', opts: ['⭐', '🌙', '☀️', '☁️'], ans: 1, hint: '星星月亮交替出现' },
+  { seq: '1 2 3 1 2 3 1 ?', opts: ['1', '2', '3', '4'], ans: 1, hint: '1-2-3 循环重复' },
+  { seq: '🐶 🐱 🐶 🐱 🐶 ?', opts: ['🐱', '🐶', '🐰', '🐹'], ans: 0, hint: '小狗小猫交替' },
+  { seq: '🌞 🌝 🌞 🌝 🌞 ?', opts: ['🌞', '🌝', '⭐', '☁️'], ans: 1, hint: '太阳月亮交替' },
+  { seq: '🍎 🍌 🍎 🍌 🍎 ?', opts: ['🍌', '🍎', '🍊', '🍇'], ans: 0, hint: '苹果香蕉交替' },
+  { seq: '🔺 🔵 🔺 🔵 🔺 ?', opts: ['🔺', '🔵', '⬛', '🔶'], ans: 1, hint: '三角圆形交替' },
+  { seq: '2 4 6 8 ?', opts: ['9', '12', '10', '8'], ans: 2, hint: '每次加2，2-4-6-8-10' }
+];
+var thinkIdx = 0;
+var thinkAnswered = false;
+var thinkCorrect = 0;
+var thinkTotal = 0;
+
+function generateThinkPuzzle() {
+  var p = thinkPuzzles[thinkIdx % thinkPuzzles.length];
+  document.getElementById('thinkQuestion').textContent = p.seq;
+  document.getElementById('thinkFeedback').textContent = '';
+  document.getElementById('thinkNextBtn').style.display = 'none';
+  thinkAnswered = false;
+
+  var container = document.getElementById('thinkOptions');
+  container.innerHTML = '';
+  p.opts.forEach(function(opt, i) {
+    var btn = document.createElement('button');
+    btn.className = 'think-option';
+    btn.textContent = opt;
+    (function(idx) {
+      btn.addEventListener('click', function() { selectThinkAnswer(idx, p.ans, p.hint, btn); });
+    })(i);
+    container.appendChild(btn);
+  });
+}
+
+function selectThinkAnswer(chosen, correct, hint, btn) {
+  if (thinkAnswered) return;
+  thinkAnswered = true;
+  thinkTotal++;
+  document.querySelectorAll('.think-option').forEach(function(b) { b.style.pointerEvents = 'none'; });
+
+  if (chosen === correct) {
+    thinkCorrect++;
+    btn.classList.add('correct');
+    document.getElementById('thinkFeedback').textContent = '🎉 太聪明了！你发现了规律！';
+    document.getElementById('thinkFeedback').style.color = '#4CAF50';
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.think-option').forEach(function(b, i) {
+      if (i === correct) b.classList.add('correct');
+    });
+    document.getElementById('thinkFeedback').textContent = '💡 ' + hint;
+    document.getElementById('thinkFeedback').style.color = '#EF5350';
+  }
+  document.getElementById('thinkNextBtn').style.display = 'flex';
+}
+
+function nextThinkPuzzle() {
+  thinkIdx++;
+  generateThinkPuzzle();
+}
+
+var thinkNextBtn = document.getElementById('thinkNextBtn');
+if (thinkNextBtn) thinkNextBtn.addEventListener('click', nextThinkPuzzle);
+generateThinkPuzzle();
+
+// ===== 古诗 Data =====
+var poemsData = [
+  { title: '咏鹅', author: '唐 · 骆宾王', lines: '鹅，鹅，鹅，曲项向天歌。\n白毛浮绿水，红掌拨清波。', note: '这首诗是骆宾王7岁时写的！描写了一只大白鹅在水上游泳的可爱样子。白白的羽毛浮在绿色的水面上，红色的脚掌拨动着清清的水波。"曲项"就是弯着脖子的意思。', learned: true },
+  { title: '静夜思', author: '唐 · 李白', lines: '床前明月光，疑是地上霜。\n举头望明月，低头思故乡。', note: '李白在一个安静的夜晚，看到床前明亮的月光，还以为是地上的白霜。抬头看看天上的月亮，低下头想起了远方的家乡。这是中国小朋友最先学会的古诗之一！', learned: true },
+  { title: '春晓', author: '唐 · 孟浩然', lines: '春眠不觉晓，处处闻啼鸟。\n夜来风雨声，花落知多少。', note: '春天的早晨睡得太香了，不知不觉天都亮了。到处都能听到小鸟的叫声。想起昨夜又刮风又下雨，不知道花儿被打落了多少呢？', learned: false },
+  { title: '悯农', author: '唐 · 李绅', lines: '锄禾日当午，汗滴禾下土。\n谁知盘中餐，粒粒皆辛苦。', note: '正午的大太阳下，农民伯伯还在田里锄草，汗水一滴一滴落在泥土里。有谁知道我们碗里的每一粒米饭，都是农民伯伯辛辛苦苦种出来的呢？要珍惜粮食哦！', learned: false },
+  { title: '登鹳雀楼', author: '唐 · 王之涣', lines: '白日依山尽，黄河入海流。\n欲穷千里目，更上一层楼。', note: '太阳靠着山边慢慢落下去了，黄河水滚滚流向大海。如果你想看到千里之外的风景，那就要再登上一层楼！告诉我们要不断努力向上。', learned: false },
+  { title: '赋得古原草送别', author: '唐 · 白居易', lines: '离离原上草，一岁一枯荣。\n野火烧不尽，春风吹又生。', note: '原野上的草长得多么茂盛啊，每年秋冬枯萎，春天又变绿。野火怎么烧也烧不完，春风一吹又长出来了！赞美了小草顽强的生命力。', learned: false },
+  { title: '望庐山瀑布', author: '唐 · 李白', lines: '日照香炉生紫烟，遥看瀑布挂前川。\n飞流直下三千尺，疑是银河落九天。', note: '阳光照在香炉峰上升起紫色的烟雾，远远望去瀑布像白布一样挂在山前。水流从三千尺的高处飞泻而下，让人怀疑是不是天上的银河落到了人间！', learned: false },
+  { title: '江雪', author: '唐 · 柳宗元', lines: '千山鸟飞绝，万径人踪灭。\n孤舟蓑笠翁，独钓寒江雪。', note: '所有的山上都看不到鸟的影子，所有的路上都没有人的脚印。只有一只小船，一个穿蓑衣戴斗笠的老爷爷，独自在寒冷的江上钓鱼，下着大雪。', learned: false },
+  { title: '绝句', author: '唐 · 杜甫', lines: '两个黄鹂鸣翠柳，一行白鹭上青天。\n窗含西岭千秋雪，门泊东吴万里船。', note: '两只黄鹂鸟在绿绿的柳树上唱歌，一行白色的鹭鸟飞上了蓝蓝的天空。窗户外能看到西岭山上千年不化的积雪，门口停着从遥远的东吴开来的船。', learned: false },
+  { title: '游子吟', author: '唐 · 孟郊', lines: '慈母手中线，游子身上衣。\n临行密密缝，意恐迟迟归。\n谁言寸草心，报得三春晖。', note: '妈妈手里拿着针线，为孩子缝衣服。孩子要出远门了，妈妈密密地缝着，担心孩子回来得晚。谁说小草的一颗心，能报答得了春天太阳的恩情呢？就像我们永远报答不了妈妈的爱！', learned: false },
+  { title: '元日', author: '宋 · 王安石', lines: '爆竹声中一岁除，春风送暖入屠苏。\n千门万户曈曈日，总把新桃换旧符。', note: '在噼噼啪啪的鞭炮声中，旧的一年过去了。温暖的春风吹来，大家喝着屠苏酒。初升的太阳照耀着千家万户，人们都忙着把门上的旧对联换成新的。描写了春节的热闹景象！', learned: false },
+  { title: '小池', author: '宋 · 杨万里', lines: '泉眼无声惜细流，树阴照水爱晴柔。\n小荷才露尖尖角，早有蜻蜓立上头。', note: '泉水从泉眼里悄悄地流出来，细细的水流很珍惜。树荫映在水面上，喜欢这晴天柔和的阳光。小小的荷花刚刚露出尖尖的花苞，就已经有蜻蜓站在上面了！', learned: false }
+];
+
+var currentPoemIdx = 0;
+var poemsLearned = 2;
+var isPoemReading = false;
+
+function showPoem(idx) {
+  currentPoemIdx = idx;
+  var p = poemsData[idx];
+  document.getElementById('poemTitle').textContent = p.title;
+  document.getElementById('poemAuthor').textContent = p.author;
+  document.getElementById('poemLines').textContent = p.lines;
+  document.getElementById('poemNote').textContent = p.note;
+
+  if (!p.learned) {
+    p.learned = true;
+    poemsLearned++;
+    document.getElementById('poemProgress').textContent = '已学 ' + poemsLearned + '/12';
+    document.getElementById('poemProgressBar').style.width = (poemsLearned / 12 * 100) + '%';
+    showToast('⭐ +10 XP · 学会了《' + p.title + '》！');
+  }
+  renderPoemList();
+
+  // Scroll to poem-of-week
+  setTimeout(function() {
+    var card = document.getElementById('poemCard');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+function renderPoemList() {
+  var list = document.getElementById('poemList');
+  if (!list) return;
+  list.innerHTML = '';
+  poemsData.forEach(function(p, i) {
+    var css = p.learned ? ' learned' : '';
+    list.innerHTML += '<div class="poem-list-item" data-pidx="' + i + '">' +
+      '<span class="pli-index' + css + '">' + (i + 1) + '</span>' +
+      '<span class="pli-info"><span class="pli-name">' + p.title + '</span><span class="pli-author">' + p.author + '</span></span>' +
+      '<span class="pli-arrow">›</span></div>';
+  });
+  // Bind clicks
+  document.querySelectorAll('.poem-list-item').forEach(function(item) {
+    item.addEventListener('click', function() {
+      var idx = parseInt(this.dataset.pidx);
+      showPoem(idx);
+    });
+  });
+}
+
+// Poem read button
+var poemReadBtn = document.getElementById('poemReadBtn');
+if (poemReadBtn) {
+  poemReadBtn.addEventListener('click', function() {
+    if (isPoemReading) return;
+    isPoemReading = true;
+    poemReadBtn.textContent = '🔊 正在朗读...';
+    poemReadBtn.classList.add('reading');
+    var p = poemsData[currentPoemIdx];
+    var lines = p.lines.replace(/\n/g, '，');
+    // Use SpeechSynthesis API
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(lines);
+      u.lang = 'zh-CN';
+      u.rate = 0.7;
+      u.pitch = 1.1;
+      u.onend = function() {
+        isPoemReading = false;
+        poemReadBtn.textContent = '🔊 朗读古诗';
+        poemReadBtn.classList.remove('reading');
+      };
+      window.speechSynthesis.speak(u);
+    } else {
+      showToast('🔊 ' + p.title + ' —— ' + lines.replace(/,/g, '，'));
+      setTimeout(function() {
+        isPoemReading = false;
+        poemReadBtn.textContent = '🔊 朗读古诗';
+        poemReadBtn.classList.remove('reading');
+      }, 3000);
+    }
+  });
+}
+
+// Initialize
+showPoem(0);
+renderPoemList();
 
 // ===== Character Card Click =====
 document.querySelectorAll('.char-card').forEach(function(card) {
