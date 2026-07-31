@@ -146,11 +146,12 @@ html, body {
   padding: 8px 14px;
   border-radius: 26px;
   cursor: pointer;
-  transition: all 0.2s ease;
   font-family: var(--font-heading);
   font-size: 11px;
   color: var(--text-muted);
   font-weight: 700;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .nav-item .nav-icon {
   font-size: 22px;
@@ -291,7 +292,8 @@ html, body {
   flex-direction: column;
   gap: 6px;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .module-card:active {
   transform: scale(0.97);
@@ -590,6 +592,9 @@ html, body {
 .english-sidebar-item.active {
   background: var(--primary);
 }
+.english-sidebar-item.active .sidebar-label {
+  color: var(--white);
+}
 .english-sidebar-item .sidebar-icon {
   font-size: 20px;
 }
@@ -598,17 +603,6 @@ html, body {
   font-size: 9px;
   font-weight: 700;
   color: var(--text-secondary);
-}
-.english-sidebar-item.active .sidebar-label {
-  color: var(--white);
-}
-.english-sidebar-item:first-child {
-  background: var(--primary-light);
-  border-radius: 22px;
-  padding: 12px 4px;
-}
-.english-sidebar-item:first-child .sidebar-icon {
-  font-size: 18px;
 }
 .english-main {
   flex: 1;
