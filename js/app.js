@@ -1129,6 +1129,46 @@ if (installDismiss) {
   });
 }
 
+// 我的页面安装按钮
+var mineInstallBtn = document.getElementById('mineInstallBtn');
+if (mineInstallBtn) {
+  mineInstallBtn.addEventListener('click', function() {
+    if (isStandalone) {
+      showToast('✅ 已安装在桌面上了');
+      return;
+    }
+    if (deferredPrompt) {
+      // Android: trigger native install prompt
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(result) {
+        if (result.outcome === 'accepted') {
+          showToast('✅ 添加到主屏幕成功！');
+          mineInstallBtn.textContent = '✅ 已添加到桌面';
+          mineInstallBtn.disabled = true;
+        }
+        deferredPrompt = null;
+      });
+    } else {
+      // Fallback: show instructions
+      if (isIOS) {
+        openModal('📲 添加到主屏幕', '<div style="text-align:center;padding:20px">' +
+          '<p style="font-size:40px;margin-bottom:12px">📲</p>' +
+          '<p style="font-size:18px;margin-bottom:16px;font-family:var(--font-heading)">iPhone / iPad 操作步骤</p>' +
+          '<div style="text-align:left;font-size:15px;line-height:2.5;color:var(--text-secondary);padding:0 10px">' +
+          '<p>1️⃣ 点击 Safari 底部 <b>分享按钮</b> ⬆️</p>' +
+          '<p>2️⃣ 向下滑动找到 <b>「添加到主屏幕」</b></p>' +
+          '<p>3️⃣ 确认名称后点击右上角 <b>「添加」</b></p>' +
+          '</div>' +
+          '<p style="margin-top:16px;font-size:13px;color:var(--text-muted)">桌面会出现萌学乐园图标，点开就能用啦 ✨</p>' +
+          '<button class="pow-read-btn" onclick="closeModal()" style="margin-top:12px">👍 知道啦</button>' +
+          '</div>');
+      } else {
+        showToast('📲 请用 Chrome 浏览器打开，在菜单中选「添加到主屏幕」');
+      }
+    }
+  });
+}
+
 // ===== Service Worker Registration =====
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
