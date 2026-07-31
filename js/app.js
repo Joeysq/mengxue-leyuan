@@ -78,6 +78,69 @@ modalOverlay.addEventListener('click', function(e) {
   if (e.target === modalOverlay) closeModal();
 });
 
+// ===== Audio Context =====
+var audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function mtof(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+var audioNodes = [];
+function playMelody(melody, bpm) {
+  stopAllAudio();
+  bpm = bpm || 160;
+  var ctx = getAudioCtx();
+  var t = ctx.currentTime + 0.05;
+  for (var i = 0; i < melody.length; i += 2) {
+    var midi = melody[i], beats = melody[i + 1];
+    var freq = mtof(midi);
+    var secs = beats * 60 / bpm;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + secs * 0.85);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + secs);
+    audioNodes.push(osc);
+    t += secs;
+  }
+  return t;
+}
+
+function stopAllAudio() {
+  audioNodes.forEach(function(n) { try { n.stop(); } catch(e){} });
+  audioNodes = [];
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+  }
+}
+
+function speakAsync(text, lang, rate, pitch) {
+  return new Promise(function(resolve) {
+    if (!('speechSynthesis' in window)) { resolve(); return; }
+    window.speechSynthesis.cancel();
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = lang || 'en-US';
+    u.rate = rate || 0.75;
+    u.pitch = pitch || 1.0;
+    u.volume = 1;
+    u.onend = resolve;
+    u.onerror = function() { resolve(); };
+    window.speechSynthesis.speak(u);
+  });
+}
+
 // ===== Mini Player =====
 var miniPlayer = document.getElementById('miniPlayer');
 var miniPlayerTitle = document.getElementById('miniPlayerTitle');
@@ -99,6 +162,7 @@ function showMiniPlayer(title, sub) {
 
 function hideMiniPlayer() {
   miniPlayer.classList.remove('show');
+  stopAllAudio();
   isPlaying = false;
   currentSong = '';
   miniPlayerPlay.textContent = '▶️';
@@ -107,6 +171,7 @@ function hideMiniPlayer() {
 
 miniPlayerPlay.addEventListener('click', function() {
   if (isPlaying) {
+    stopAllAudio();
     isPlaying = false;
     miniPlayerPlay.textContent = '▶️';
     miniPlayerPlay.classList.remove('playing');
@@ -115,7 +180,8 @@ miniPlayerPlay.addEventListener('click', function() {
     isPlaying = true;
     miniPlayerPlay.textContent = '⏸';
     miniPlayerPlay.classList.add('playing');
-    showToast('▶️ 正在播放: ' + currentSong);
+    // Re-play the current song
+    playSongByName(currentSong);
   }
 });
 
@@ -384,6 +450,61 @@ videoShows["Didi's Day"] = {
   ]
 };
 
+// ===== Song Melody Data (MIDI note numbers) =====
+// C4=60 D4=62 E4=64 F4=65 G4=67 A4=69 B4=71 C5=72 D5=74 E5=76
+var songMelodies = {
+  'Baby Shark':            [67,1, 67,1, 67,2, 67,1, 67,1, 67,2, 64,1.5, 67,1.5, 72,2, 64,1.5, 67,1.5, 72,2, 64,1.5, 67,1.5, 72,1,72,1,72,1,72,1,72,2],
+  'Twinkle Twinkle Little Star': [60,1,60,1,67,1,67,1,69,1,69,1,67,2, 65,1,65,1,64,1,64,1,62,1,62,1,60,2],
+  'Old MacDonald Had a Farm':    [67,1,67,1,67,1,62,1,64,1,64,1,62,2, 71,1,71,1,67,1,67,1,64,2, 67,1,67,1,67,1,62,1,64,1,64,1,62,2],
+  'If You\'re Happy and You Know It': [60,1,60,1,65,1,65,1,65,1,65,1,65,1,65,1,64,1,65,1,67,2],
+  'The Wheels on the Bus':       [60,1,60,1,60,1,60,1,67,2, 60,1,60,1,60,1,60,1,67,2, 60,1,60,1,60,1,60,1,67,1,67,1,60,2],
+  'BINGO':                       [67,1,65,1,64,1,65,1,67,1,67,1,67,2, 65,1,65,1,65,1,65,1,67,1,69,1,69,2],
+  'Head, Shoulders, Knees and Toes': [60,1,60,1,60,1,60,1,60,1,62,1,64,1.5,62,0.5,64,0.5,65,0.5, 65,1,65,1,65,1,65,1,65,1,64,1,62,2],
+  'Five Little Ducks':           [60,1,62,1,64,1,65,1,67,1,67,2, 69,1,69,1,69,1,69,1,67,4],
+  'ABC Song':                    [60,1,60,1,67,1,67,1,69,1,69,1,67,2, 65,1,65,1,64,1,64,1,62,1,62,1,60,2],
+  'Rain Rain Go Away':           [67,1,67,1,69,1,67,1,72,2, 67,1,67,1,69,1,67,1,72,2],
+  'Row Row Row Your Boat':       [60,1,60,1,60,1.5,62,0.5,64,1, 64,0.5,62,0.5,64,0.5,65,0.5,67,2],
+  'London Bridge Is Falling Down': [67,1,69,1,67,1,65,1,64,1,65,1,67,2, 62,1,64,1,65,2, 64,1,65,1,67,2],
+  'Mary Had a Little Lamb':      [64,1,62,1,60,1,62,1,64,1,64,1,64,2, 62,1,62,1,62,2, 64,1,67,1,67,1.5,64,0.5,62,1,60,1,62,1,64,1,64,1,64,1,64,1,62,1,62,1,64,1,62,1,60,2]
+};
+var defaultMelody = [60,1, 62,1, 64,1, 65,1, 67,1, 69,1, 71,1, 72,1.5, 71,0.5, 69,1, 67,1, 65,1, 64,1, 62,1, 60,2];
+
+var songLyrics = {
+  'Baby Shark': 'Baby shark, doo doo doo doo doo doo. Baby shark, doo doo doo doo doo doo. Mommy shark, doo doo doo doo doo doo. Daddy shark, doo doo doo doo doo doo.',
+  'Twinkle Twinkle Little Star': 'Twinkle twinkle little star, how I wonder what you are. Up above the world so high, like a diamond in the sky.',
+  'Old MacDonald Had a Farm': 'Old MacDonald had a farm, E-I-E-I-O. And on his farm he had a cow, E-I-E-I-O. With a moo moo here and a moo moo there.',
+  'If You\'re Happy and You Know It': 'If you\'re happy and you know it, clap your hands. If you\'re happy and you know it, clap your hands. If you\'re happy and you know it, then your face will surely show it.',
+  'The Wheels on the Bus': 'The wheels on the bus go round and round, round and round, round and round. The wheels on the bus go round and round, all through the town.',
+  'BINGO': 'There was a farmer had a dog and Bingo was his name-o. B-I-N-G-O, B-I-N-G-O, B-I-N-G-O, and Bingo was his name-o.',
+  'Head, Shoulders, Knees and Toes': 'Head, shoulders, knees and toes, knees and toes. Head, shoulders, knees and toes, knees and toes. And eyes and ears and mouth and nose.',
+  'Five Little Ducks': 'Five little ducks went swimming one day, over the hills and far away. Mother duck said quack quack quack, but only four little ducks came back.',
+  'ABC Song': 'A B C D E F G, H I J K L M N O P, Q R S, T U V, W X, Y and Z. Now I know my ABCs, next time won\'t you sing with me.',
+  'Rain Rain Go Away': 'Rain rain go away, come again another day. Little children want to play, rain rain go away.',
+  'Row Row Row Your Boat': 'Row row row your boat, gently down the stream. Merrily merrily merrily merrily, life is but a dream.',
+  'London Bridge Is Falling Down': 'London Bridge is falling down, falling down, falling down. London Bridge is falling down, my fair lady.',
+  'Mary Had a Little Lamb': 'Mary had a little lamb, little lamb, little lamb. Mary had a little lamb, its fleece was white as snow.',
+  'Itsy Bitsy Spider': 'The itsy bitsy spider climbed up the water spout. Down came the rain and washed the spider out. Out came the sun and dried up all the rain.',
+  'Humpty Dumpty': 'Humpty Dumpty sat on a wall. Humpty Dumpty had a great fall. All the king\'s horses and all the king\'s men, couldn\'t put Humpty together again.',
+  'Hickory Dickory Dock': 'Hickory dickory dock, the mouse ran up the clock. The clock struck one, the mouse ran down. Hickory dickory dock.',
+  'One Two Buckle My Shoe': 'One two buckle my shoe. Three four knock at the door. Five six pick up sticks. Seven eight lay them straight.',
+  'Ten in the Bed': 'There were ten in the bed and the little one said, roll over, roll over. So they all rolled over and one fell out.',
+  'Five Little Monkeys': 'Five little monkeys jumping on the bed. One fell off and bumped his head. Mama called the doctor and the doctor said, no more monkeys jumping on the bed.',
+  'This Old Man': 'This old man, he played one. He played knick knack on my thumb. With a knick knack paddy whack, give a dog a bone. This old man came rolling home.',
+  'Baa Baa Black Sheep': 'Baa baa black sheep, have you any wool? Yes sir, yes sir, three bags full. One for the master, one for the dame, and one for the little boy who lives down the lane.',
+  'Hey Diddle Diddle': 'Hey diddle diddle, the cat and the fiddle. The cow jumped over the moon. The little dog laughed to see such fun, and the dish ran away with the spoon.',
+  'Jack and Jill': 'Jack and Jill went up the hill, to fetch a pail of water. Jack fell down and broke his crown, and Jill came tumbling after.',
+  'Little Bo Peep': 'Little Bo Peep has lost her sheep, and doesn\'t know where to find them. Leave them alone and they\'ll come home, wagging their tails behind them.',
+  'The Muffin Man': 'Oh do you know the muffin man, the muffin man, the muffin man? Oh do you know the muffin man, who lives on Drury Lane?'
+};
+
+function playSongByName(name) {
+  var melody = songMelodies[name] || defaultMelody;
+  var lyric = songLyrics[name] || name;
+  showMiniPlayer(name, '▶️ 正在播放...');
+  playMelody(melody, 160);
+  speakAsync(lyric, 'en-US', 0.7, 1.0);
+}
+
 // ===== Video Card Click =====
 document.querySelectorAll('.video-card').forEach(function(card) {
   card.addEventListener('click', function(e) {
@@ -427,11 +548,8 @@ document.querySelectorAll('.song-card').forEach(function(card) {
   card.addEventListener('click', function(e) {
     e.stopPropagation();
     var titleEl = this.querySelector('.song-title');
-    var subEl = this.querySelector('.song-sub');
     var title = titleEl ? titleEl.textContent : '';
-    var sub = subEl ? subEl.textContent : '';
-    showMiniPlayer(title, sub);
-    showToast('\uD83C\uDFB5 正在播放: ' + title);
+    if (title) playSongByName(title);
   });
 });
 
@@ -596,6 +714,29 @@ document.querySelectorAll('.char-voice').forEach(function(btn) {
     e.stopPropagation();
     var card = this.closest('.char-card');
     var bigChar = card ? card.querySelector('.char-big').textContent : '';
+    if (!bigChar) return;
+    // Visual feedback
+    this.style.transform = 'scale(1.3)';
+    var self = this;
+    setTimeout(function() { self.style.transform = ''; }, 200);
+    // Speak the character in Chinese
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      var u = new SpeechSynthesisUtterance(bigChar);
+      u.lang = 'zh-CN';
+      u.rate = 0.6;
+      u.pitch = 1.1;
+      u.volume = 1;
+      u.onerror = function() {
+        // Fallback: try with 'zh' or default voice
+        var u2 = new SpeechSynthesisUtterance(bigChar);
+        u2.lang = 'zh';
+        u2.rate = 0.6;
+        window.speechSynthesis.speak(u2);
+      };
+      window.speechSynthesis.speak(u);
+    }
     showToast('\uD83D\uDD0A 发音: ' + bigChar);
   });
 });
@@ -748,26 +889,47 @@ if (poemReadBtn) {
     poemReadBtn.classList.add('reading');
     var p = poemsData[currentPoemIdx];
     var lines = p.lines.replace(/\n/g, '，');
-    // Use SpeechSynthesis API
+    // Use SpeechSynthesis API with iOS fixes
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
+      // iOS Safari often pauses speechSynthesis - must resume
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       var u = new SpeechSynthesisUtterance(lines);
       u.lang = 'zh-CN';
       u.rate = 0.7;
       u.pitch = 1.1;
+      u.volume = 1;
       u.onend = function() {
         isPoemReading = false;
         poemReadBtn.textContent = '🔊 朗读古诗';
         poemReadBtn.classList.remove('reading');
       };
+      u.onerror = function() {
+        // Fallback: try zh lang
+        window.speechSynthesis.cancel();
+        var u2 = new SpeechSynthesisUtterance(lines);
+        u2.lang = 'zh';
+        u2.rate = 0.7;
+        u2.pitch = 1.1;
+        u2.onend = function() {
+          isPoemReading = false;
+          poemReadBtn.textContent = '🔊 朗读古诗';
+          poemReadBtn.classList.remove('reading');
+        };
+        u2.onerror = function() {
+          isPoemReading = false;
+          poemReadBtn.textContent = '🔊 朗读古诗';
+          poemReadBtn.classList.remove('reading');
+          showToast('⚠️ 语音朗读暂不可用');
+        };
+        window.speechSynthesis.speak(u2);
+      };
       window.speechSynthesis.speak(u);
     } else {
-      showToast('🔊 ' + p.title + ' —— ' + lines.replace(/,/g, '，'));
-      setTimeout(function() {
-        isPoemReading = false;
-        poemReadBtn.textContent = '🔊 朗读古诗';
-        poemReadBtn.classList.remove('reading');
-      }, 3000);
+      isPoemReading = false;
+      poemReadBtn.textContent = '🔊 朗读古诗';
+      poemReadBtn.classList.remove('reading');
+      showToast('⚠️ 此设备不支持语音朗读');
     }
   });
 }
