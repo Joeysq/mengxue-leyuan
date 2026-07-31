@@ -1097,6 +1097,27 @@ html, body {
   margin: 0;
 }
 
+.install-perm-btn {
+  display: block;
+  width: calc(100% - 48px);
+  margin: 6px 24px 8px;
+  padding: 12px;
+  background: linear-gradient(135deg, #FF7EB3, #FFB347);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255, 126, 179, 0.3);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.install-perm-btn:active {
+  transform: scale(0.96);
+  box-shadow: 0 2px 6px rgba(255, 126, 179, 0.4);
+}
+
 /* ===== Toast ===== */
 .toast {
   position: fixed;
