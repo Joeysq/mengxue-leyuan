@@ -1046,48 +1046,83 @@ var installDismiss = document.getElementById('installDismiss');
 var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 var isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
+function getInstallInstructionsHTML() {
+  if (isIOS) {
+    return '<div style="text-align:center;padding:20px">' +
+      '<p style="font-size:40px;margin-bottom:12px">📲</p>' +
+      '<p style="font-size:18px;margin-bottom:16px;font-family:var(--font-heading)">iPhone / iPad 操作步骤</p>' +
+      '<div style="text-align:left;font-size:15px;line-height:2.5;color:var(--text-secondary);padding:0 10px">' +
+      '<p>1️⃣ 点击 Safari 底部 <b>分享按钮</b> ⬆️</p>' +
+      '<p>2️⃣ 向下滑动找到 <b>「添加到主屏幕」</b></p>' +
+      '<p>3️⃣ 确认名称后点击右上角 <b>「添加」</b></p>' +
+      '</div>' +
+      '<p style="margin-top:16px;font-size:13px;color:var(--text-muted)">桌面会出现萌学乐园图标，点开就能用啦 ✨</p>' +
+      '<button class="pow-read-btn" onclick="closeModal()" style="margin-top:12px">👍 知道啦</button>' +
+      '</div>';
+  }
+  // Android / other instructions
+  return '<div style="text-align:center;padding:20px">' +
+    '<p style="font-size:40px;margin-bottom:12px">📲</p>' +
+    '<p style="font-size:18px;margin-bottom:16px;font-family:var(--font-heading)">添加到手机桌面</p>' +
+    '<div style="text-align:left;font-size:15px;line-height:2.5;color:var(--text-secondary);padding:0 10px">' +
+    '<p>1️⃣ 点击浏览器右上角 <b>⋮ 菜单按钮</b></p>' +
+    '<p>2️⃣ 选择 <b>「添加到主屏幕」</b> 或 <b>「安装应用」</b></p>' +
+    '<p>3️⃣ 确认后点击 <b>「添加」</b></p>' +
+    '</div>' +
+    '<p style="margin-top:16px;font-size:13px;color:var(--text-muted)">桌面会出现萌学乐园图标，点击即可全屏使用 ✨</p>' +
+    '<button class="pow-read-btn" onclick="closeModal()" style="margin-top:12px">👍 知道啦</button>' +
+    '</div>';
+}
+
+function doInstall() {
+  // Try native prompt first
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(result) {
+      if (result.outcome === 'accepted') {
+        showToast('✅ 添加到主屏幕成功！');
+        if (mineInstallBtn) {
+          mineInstallBtn.textContent = '✅ 已添加到桌面';
+          mineInstallBtn.disabled = true;
+        }
+      }
+      deferredPrompt = null;
+      installBanner && installBanner.classList.remove('show');
+    });
+    return;
+  }
+  // Show instructions modal as fallback
+  openModal('📲 添加到主屏幕', getInstallInstructionsHTML());
+}
+
 function showInstallPrompt() {
   if (isStandalone) return; // Already installed
   if (installBanner) {
     if (isIOS) {
-      // iOS: show instructions banner
       installBanner.querySelector('.install-text').textContent = '点下方分享按钮 → 添加到主屏幕';
       installBtn.textContent = '📲 如何添加';
-      installBtn.onclick = function() {
-        openModal('📲 添加到主屏幕', '<div style="text-align:center;padding:20px">' +
-          '<p style="font-size:18px;margin-bottom:16px;font-family:var(--font-heading)">iPhone / iPad 操作步骤</p>' +
-          '<div style="text-align:left;font-size:15px;line-height:2.2;color:var(--text-secondary)">' +
-          '<p>1️⃣ 点击底部 <b>分享按钮</b> ⬆️</p>' +
-          '<p>2️⃣ 向下滑动找到<b>「添加到主屏幕」</b></p>' +
-          '<p>3️⃣ 点击右上角<b>「添加」</b></p>' +
-          '</div>' +
-          '<p style="margin-top:16px;font-size:13px;color:var(--text-muted)">添加后桌面会出现萌学乐园图标，点击即可全屏使用 ✨</p>' +
-          '<button class="pow-read-btn" onclick="closeModal()" style="margin-top:12px">👍 知道啦</button>' +
-          '</div>');
-      };
+    } else {
+      installBanner.querySelector('.install-text').textContent = '把萌学乐园加到手机桌面吧 ✨';
+      installBtn.textContent = '📲 添加到主屏幕';
     }
+    // ALWAYS set click handler — smart enough to use native prompt or fallback
+    installBtn.onclick = doInstall;
     installBanner.classList.add('show');
   }
 }
 
-// Capture beforeinstallprompt (Android Chrome)
+// Capture beforeinstallprompt (Android Chrome etc.)
 window.addEventListener('beforeinstallprompt', function(e) {
   e.preventDefault();
   deferredPrompt = e;
-  if (installBanner) {
+  // Refresh banner to show native install is available
+  if (installBanner && !isIOS) {
     installBanner.querySelector('.install-text').textContent = '把萌学乐园加到手机桌面吧 ✨';
-    installBtn.textContent = '📲 添加到主屏幕';
-    installBtn.onclick = function() {
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function(result) {
-        if (result.outcome === 'accepted') {
-          showToast('✅ 添加到主屏幕成功！');
-        }
-        deferredPrompt = null;
-        installBanner.classList.remove('show');
-      });
-    };
-    installBanner.classList.add('show');
+    installBtn.textContent = '📲 一键安装';
+    installBtn.onclick = doInstall; // doInstall will use deferredPrompt.prompt()
+    if (!installBanner.classList.contains('show')) {
+      installBanner.classList.add('show');
+    }
   }
 });
 
@@ -1122,7 +1157,7 @@ if (installDismiss) {
     installBanner.classList.remove('show');
     // Show again in 2 minutes
     setTimeout(function() {
-      if (!isStandalone && deferredPrompt) {
+      if (!isStandalone) {
         installBanner.classList.add('show');
       }
     }, 120000);
@@ -1137,35 +1172,7 @@ if (mineInstallBtn) {
       showToast('✅ 已安装在桌面上了');
       return;
     }
-    if (deferredPrompt) {
-      // Android: trigger native install prompt
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function(result) {
-        if (result.outcome === 'accepted') {
-          showToast('✅ 添加到主屏幕成功！');
-          mineInstallBtn.textContent = '✅ 已添加到桌面';
-          mineInstallBtn.disabled = true;
-        }
-        deferredPrompt = null;
-      });
-    } else {
-      // Fallback: show instructions
-      if (isIOS) {
-        openModal('📲 添加到主屏幕', '<div style="text-align:center;padding:20px">' +
-          '<p style="font-size:40px;margin-bottom:12px">📲</p>' +
-          '<p style="font-size:18px;margin-bottom:16px;font-family:var(--font-heading)">iPhone / iPad 操作步骤</p>' +
-          '<div style="text-align:left;font-size:15px;line-height:2.5;color:var(--text-secondary);padding:0 10px">' +
-          '<p>1️⃣ 点击 Safari 底部 <b>分享按钮</b> ⬆️</p>' +
-          '<p>2️⃣ 向下滑动找到 <b>「添加到主屏幕」</b></p>' +
-          '<p>3️⃣ 确认名称后点击右上角 <b>「添加」</b></p>' +
-          '</div>' +
-          '<p style="margin-top:16px;font-size:13px;color:var(--text-muted)">桌面会出现萌学乐园图标，点开就能用啦 ✨</p>' +
-          '<button class="pow-read-btn" onclick="closeModal()" style="margin-top:12px">👍 知道啦</button>' +
-          '</div>');
-      } else {
-        showToast('📲 请用 Chrome 浏览器打开，在菜单中选「添加到主屏幕」');
-      }
-    }
+    doInstall();
   });
 }
 
