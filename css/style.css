@@ -692,6 +692,11 @@ html, body {
 .song-num.c3 { background: #87CEEB; }
 .song-num.c4 { background: #98D8A8; }
 .song-num.c5 { background: #E6BBFF; }
+.song-num.c6 { background: #FF8A65; }
+.song-num.c7 { background: #4FC3F7; }
+.song-num.c8 { background: #AED581; }
+.song-num.c9 { background: #BA68C8; }
+.song-num.c10 { background: #F06292; }
 .song-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .song-info .song-title {
   font-family: var(--font-heading);
@@ -709,6 +714,13 @@ html, body {
   font-size: 11px;
   color: var(--text-muted);
 }
+.song-play-btn {
+  font-size: 22px;
+  color: var(--primary);
+  cursor: pointer;
+  padding: 4px;
+}
+.song-card.filtered-out { display: none; }
 
 /* ===== Oral Sub-tab ===== */
 .oral-section { padding: 0 16px; }
@@ -1303,3 +1315,169 @@ html, body {
 }
 .mini-player-btn:active { transform: scale(0.92); }
 .mini-player-btn.playing { background: #EF5350; }
+
+/* ===== 思维训练 ===== */
+#section-thinking { scroll-margin-top: 20px; }
+#section-poems { scroll-margin-top: 20px; }
+.think-question-card {
+  margin: 0 20px 12px;
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.think-question {
+  font-family: var(--font-heading);
+  font-size: 36px;
+  color: var(--text);
+  font-weight: 700;
+  letter-spacing: 4px;
+}
+.think-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 20px;
+  margin-bottom: 12px;
+}
+.think-option {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: 0 3px 10px var(--shadow);
+  font-family: var(--font-heading);
+  font-size: 28px;
+  color: var(--text);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+}
+.think-option:active { transform: scale(0.95); }
+.think-option.correct {
+  background: #E8F5E9;
+  border-color: #4CAF50;
+}
+.think-option.wrong {
+  background: #FFEBEE;
+  border-color: #EF5350;
+}
+
+/* ===== 古诗 ===== */
+.poem-of-week {
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  background: linear-gradient(135deg, #FFFDF0 0%, #FFF8E1 100%);
+  border: 1px solid rgba(255, 183, 77, 0.3);
+}
+.pow-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.pow-badge {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  color: #FF8F00;
+  font-weight: 700;
+  background: #FFF3E0;
+  border-radius: 12px;
+  padding: 4px 12px;
+}
+.pow-author {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.pow-title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  color: var(--text);
+  font-weight: 700;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.pow-lines {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  color: var(--text);
+  line-height: 2;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.pow-note {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 10px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+.pow-read-btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 24px;
+  background: var(--primary);
+  color: var(--white);
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+}
+.pow-read-btn:active { opacity: 0.85; }
+.pow-read-btn.reading { background: #EF5350; }
+
+.poem-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--white);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.poem-list-item:active { transform: scale(0.98); }
+.poem-list-item .pli-index {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.poem-list-item .pli-index.learned {
+  background: var(--primary);
+  color: var(--white);
+}
+.poem-list-item .pli-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.poem-list-item .pli-name {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  color: var(--text);
+  font-weight: 700;
+}
+.poem-list-item .pli-author {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.poem-list-item .pli-arrow {
+  font-size: 18px;
+  color: var(--text-muted);
+}
