@@ -15,11 +15,16 @@ function switchTab(tabId) {
   currentTab = tabId;
   document.querySelector('.tab-content-area').scrollTop = 0;
 
-  // English tab sub-tab management
+  // English tab: reset sub-tabs to animation + reset sidebar
   if (tabId === 'english') {
-    document.getElementById('english-sub-animation').style.display = 'block';
-    document.getElementById('english-sub-songs').style.display = 'none';
-    document.getElementById('english-sub-oral').style.display = 'none';
+    const subs = ['animation','songs','oral','books','tpr','dict'];
+    subs.forEach((s, i) => {
+      const el = document.getElementById('english-sub-' + s);
+      if (el) el.style.display = i === 0 ? 'block' : 'none';
+    });
+    document.querySelectorAll('.english-sidebar-item').forEach((item, i) => {
+      item.classList.toggle('active', i === 0);
+    });
   }
 }
 
@@ -45,11 +50,25 @@ function showToast(msg) {
   setTimeout(() => toast.classList.remove('show'), 1800);
 }
 
+// ===== Module Card to Tab Mapping =====
+const moduleTabMap = {
+  '汉字学习': 'learn',
+  '算术天地': 'learn',
+  '思维训练': 'learn',
+  '英语启蒙': 'english',
+  '古诗100首': 'learn',
+  '每日拓展': 'learn'
+};
+
 // ===== Module Card Click =====
 document.querySelectorAll('.module-card').forEach(card => {
   card.addEventListener('click', function() {
     const name = this.dataset.module || this.querySelector('.module-name').textContent;
-    showToast('正在打开 ' + name + '...');
+    const targetTab = moduleTabMap[name];
+    if (targetTab) {
+      switchTab(targetTab);
+      showToast('正在打开 ' + name + '...');
+    }
   });
 });
 
