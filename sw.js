@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mengxue-leyuan-v2';
+const CACHE_NAME = 'mengxue-leyuan-v3';
 const ASSETS = [
   './',
   './index.html',
