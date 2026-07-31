@@ -284,25 +284,77 @@ document.querySelectorAll('.tag-item').forEach(function(tag) {
   });
 });
 
+// ===== Video Show Data =====
+var videoShows = {};
+videoShows['Yakka Dee'] = {
+  icon: '🦈', color: '#FF7EB3', titleEn: 'Yakka Dee',
+  desc: 'BBC 出品 · 单词启蒙神作',
+  intro: '每集聚焦一个核心单词，通过真人+动画反复输入，从不会说到大声说，是英语零基础宝宝开口神器。',
+  why: '语速慢、重复多、画面鲜艳，2-4岁零基础宝宝也能轻松跟读。BBC 语言学团队研发，每集5分钟刚好。',
+  episodes: '全3季共60集，每集5分钟', age: '适合 2-5 岁',
+  links: [
+    { label: '🔍 Bilibili 搜索', url: 'https://search.bilibili.com/all?keyword=Yakka+Dee+英语启蒙' },
+    { label: '📺 BBC 官网', url: 'https://www.bbc.co.uk/cbeebies/shows/yakka-dee' }
+  ]
+};
+videoShows['Super Simple Songs'] = {
+  icon: '🎵', color: '#87CEEB', titleEn: 'Super Simple Songs',
+  desc: '全球最火英文儿歌频道',
+  intro: 'YouTube 订阅超4000万的超级儿歌品牌，动画精美、曲风多元、语速适中，是全世界非英语国家家庭的首选启蒙资源。',
+  why: '画风可爱不低幼，歌词重复+手势动作，配套免费闪卡和练习纸。49首经典曲目已内置在本App儿歌模块。',
+  episodes: 'YouTube 官方频道持续更新', age: '适合 1-6 岁',
+  links: [
+    { label: '🔍 Bilibili 搜索', url: 'https://search.bilibili.com/all?keyword=Super+Simple+Songs+英文儿歌' },
+    { label: '▶️ YouTube 频道', url: 'https://www.youtube.com/@SuperSimpleSongs' }
+  ]
+};
+videoShows["Didi's Day"] = {
+  icon: '🐶', color: '#98D8A8', titleEn: "Didi's Day",
+  desc: '日常情景对话动画',
+  intro: '以小黄狗 Didi 的日常生活为主线，涵盖问候、吃饭、玩耍、睡觉等真实场景，每集3分钟学3-5句实用对话。',
+  why: '场景贴近孩子真实生活，学完就能用。画面温暖治愈，对话自然不刻意，适合从单词过渡到句子阶段。',
+  episodes: '共31集，每集3分钟', age: '适合 3-6 岁',
+  links: [
+    { label: '🔍 Bilibili 搜索', url: 'https://search.bilibili.com/all?keyword=Didis+Day+英语启蒙' },
+    { label: '📺 观看地址', url: 'https://search.bilibili.com/all?keyword=Didi%27s+Day+幼儿英语' }
+  ]
+};
+
 // ===== Video Card Click =====
 document.querySelectorAll('.video-card').forEach(function(card) {
   card.addEventListener('click', function(e) {
     e.stopPropagation();
-    var title = this.querySelector('h4') ? this.querySelector('h4').textContent : '';
-    var desc = this.querySelector('p') ? this.querySelector('p').textContent : '';
-    var thumbIcon = this.querySelector('.video-thumb') ? this.querySelector('.video-thumb').textContent : '\uD83C\uDFAC';
+    var titleEl = this.querySelector('h4');
+    var title = titleEl ? titleEl.textContent.trim() : '';
+    var data = videoShows[title];
+    if (!data) { showToast('🚧 内容准备中'); return; }
 
-    var playerHTML =
-      '<div class="video-player-sim">' +
-        '<span class="play-icon">' + thumbIcon + '</span>' +
-        '<span class="play-text">' + desc + '</span>' +
+    var linksHTML = '';
+    data.links.forEach(function(l) {
+      linksHTML += '<a class="video-link-btn" href="' + l.url + '" target="_blank" rel="noopener">' + l.label + '</a>';
+    });
+
+    var html =
+      '<div class="video-detail-icon" style="background:' + data.color + '">' +
+        '<span>' + data.icon + '</span>' +
       '</div>' +
-      '<p style="font-family:var(--font-heading);font-size:13px;color:var(--text-secondary);text-align:center;margin-bottom:12px">' +
-        '\uD83D\uDCE5 正式版将嵌入播放链接</p>' +
-      '<div class="video-player-link" onclick="showToast(\'\uD83D\uDCFA 即将跳转到 ' + title + '\')">' +
-        '\uD83D\uDCFA 打开 ' + title + '</div>';
+      '<div class="video-detail-section">' +
+        '<h4 class="video-detail-heading">📖 节目介绍</h4>' +
+        '<p class="video-detail-text">' + data.intro + '</p>' +
+      '</div>' +
+      '<div class="video-detail-section">' +
+        '<h4 class="video-detail-heading">💡 为什么推荐</h4>' +
+        '<p class="video-detail-text">' + data.why + '</p>' +
+      '</div>' +
+      '<div class="video-detail-meta">' +
+        '<span class="video-meta-tag">📺 ' + data.episodes + '</span>' +
+        '<span class="video-meta-tag">👶 ' + data.age + '</span>' +
+      '</div>' +
+      '<div class="video-detail-actions">' +
+        linksHTML +
+      '</div>';
 
-    openModal(title, playerHTML);
+    openModal(data.icon + ' ' + title, html);
   });
 });
 
