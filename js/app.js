@@ -96,21 +96,65 @@ function playMelody(melody, bpm) {
   bpm = bpm || 160;
   var ctx = getAudioCtx();
   var t = ctx.currentTime + 0.05;
+
+  // Play a cute start chime (ding-ding!)
+  var chimeFreq = 880; // A5
+  for (var ch = 0; ch < 2; ch++) {
+    var chOsc = ctx.createOscillator();
+    var chGain = ctx.createGain();
+    chOsc.type = 'sine';
+    chOsc.frequency.value = chimeFreq + ch * 200;
+    chGain.gain.setValueAtTime(0, t);
+    chGain.gain.linearRampToValueAtTime(0.08, t + 0.03);
+    chGain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    chOsc.connect(chGain);
+    chGain.connect(ctx.destination);
+    chOsc.start(t);
+    chOsc.stop(t + 0.3);
+    audioNodes.push(chOsc);
+    t += 0.15;
+  }
+  t += 0.1;
+
   for (var i = 0; i < melody.length; i += 2) {
     var midi = melody[i], beats = melody[i + 1];
     var freq = mtof(midi);
     var secs = beats * 60 / bpm;
+
+    // Vibrato oscillator for cute wobbly sound
+    var vib = ctx.createOscillator();
+    var vibGain = ctx.createGain();
+    vib.type = 'sine';
+    vib.frequency.value = 8; // 8 Hz vibrato
+    vibGain.gain.value = freq * 0.008; // subtle pitch wobble
+
     var osc = ctx.createOscillator();
     var gain = ctx.createGain();
-    osc.type = 'triangle';
+    osc.type = 'square'; // Toy-like square wave sound
+    vib.connect(vibGain);
+    vibGain.connect(osc.frequency);
     osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.12, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + secs * 0.85);
+
+    // Envelope: soft attack, slightly higher volume for square wave
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.06, t + 0.03);
+    gain.gain.setValueAtTime(0.06, t + secs * 0.6);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + secs * 0.9);
+
+    // Low-pass filter to soften square wave harshness
+    var filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 2000;
+    filter.Q.value = 1;
+
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(filter);
+    filter.connect(ctx.destination);
     osc.start(t);
+    vib.start(t);
     osc.stop(t + secs);
-    audioNodes.push(osc);
+    vib.stop(t + secs);
+    audioNodes.push(osc, vib);
     t += secs;
   }
   return t;
@@ -125,20 +169,105 @@ function stopAllAudio() {
   }
 }
 
-function speakAsync(text, lang, rate, pitch) {
+// ===== Child Voice Engine =====
+var childVoicesLoaded = false;
+var childVoiceEN = null;
+var childVoiceZH = null;
+
+function loadChildVoices() {
+  if (childVoicesLoaded) return;
+  if (!('speechSynthesis' in window)) return;
+
+  var voices = window.speechSynthesis.getVoices();
+  if (voices.length === 0) {
+    // Voices not loaded yet, retry
+    window.speechSynthesis.onvoiceschanged = function() {
+      window.speechSynthesis.onvoiceschanged = null;
+      loadChildVoices();
+    };
+    return;
+  }
+  childVoicesLoaded = true;
+
+  // Score voices for child-friendliness
+  var enCandidates = [];
+  var zhCandidates = [];
+  voices.forEach(function(v) {
+    var name = (v.name || '').toLowerCase();
+    var lang = (v.lang || '').toLowerCase();
+    var score = 0;
+
+    // Prefer child/kid/girl voices
+    if (name.indexOf('child') >= 0 || name.indexOf('kid') >= 0) score += 100;
+    if (name.indexOf('girl') >= 0 || name.indexOf('female') >= 0) score += 50;
+    if (name.indexOf('junior') >= 0) score += 80;
+    // Known good child voices
+    if (name.indexOf('ting-ting') >= 0) score += 200; // macOS Chinese child voice
+    if (name.indexOf('mei-jia') >= 0) score += 150;
+    if (name.indexOf('samantha') >= 0) score += 80; // macOS US female
+    if (name.indexOf('karen') >= 0) score += 60;
+    if (name.indexOf('zarvox') >= 0) score -= 200; // Avoid robot voices
+
+    if (lang.indexOf('en') >= 0) enCandidates.push({voice: v, score: score});
+    if (lang.indexOf('zh') >= 0) zhCandidates.push({voice: v, score: score});
+  });
+
+  // Sort by score descending
+  enCandidates.sort(function(a, b) { return b.score - a.score; });
+  zhCandidates.sort(function(a, b) { return b.score - a.score; });
+
+  if (enCandidates.length > 0) childVoiceEN = enCandidates[0].voice;
+  if (zhCandidates.length > 0) childVoiceZH = zhCandidates[0].voice;
+}
+
+// Try to load immediately, also on voiceschanged
+loadChildVoices();
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = function() {
+    loadChildVoices();
+  };
+}
+
+function speakChildVoice(text, lang, rate, pitch) {
   return new Promise(function(resolve) {
     if (!('speechSynthesis' in window)) { resolve(); return; }
+    loadChildVoices();
+
     window.speechSynthesis.cancel();
     if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+
     var u = new SpeechSynthesisUtterance(text);
     u.lang = lang || 'en-US';
-    u.rate = rate || 0.75;
-    u.pitch = pitch || 1.0;
+    u.rate = rate || 0.65;
+    u.pitch = pitch || 2.0;
     u.volume = 1;
+
+    // Pick child voice if available
+    if (lang === 'zh-CN' || lang === 'zh') {
+      if (childVoiceZH) u.voice = childVoiceZH;
+    } else {
+      if (childVoiceEN) u.voice = childVoiceEN;
+    }
+
     u.onend = resolve;
-    u.onerror = function() { resolve(); };
+    u.onerror = function() {
+      // Fallback: retry without specific voice
+      var u2 = new SpeechSynthesisUtterance(text);
+      u2.lang = lang;
+      u2.rate = rate || 0.65;
+      u2.pitch = pitch || 2.0;
+      u2.volume = 1;
+      u2.onend = resolve;
+      u2.onerror = function() { resolve(); };
+      window.speechSynthesis.speak(u2);
+    };
     window.speechSynthesis.speak(u);
   });
+}
+
+// Legacy alias for backward compatibility
+function speakAsync(text, lang, rate, pitch) {
+  return speakChildVoice(text, lang, rate || 0.65, pitch || 2.0);
 }
 
 // ===== Mini Player =====
@@ -500,9 +629,10 @@ var songLyrics = {
 function playSongByName(name) {
   var melody = songMelodies[name] || defaultMelody;
   var lyric = songLyrics[name] || name;
-  showMiniPlayer(name, '▶️ 正在播放...');
-  playMelody(melody, 160);
-  speakAsync(lyric, 'en-US', 0.7, 1.0);
+  showMiniPlayer(name, '🎵 正在播放...');
+  playMelody(melody, 150);
+  // Use child voice for lyrics - high pitch, slow rate
+  speakChildVoice(lyric, 'en-US', 0.55, 2.2);
 }
 
 // ===== Video Card Click =====
@@ -715,29 +845,14 @@ document.querySelectorAll('.char-voice').forEach(function(btn) {
     var card = this.closest('.char-card');
     var bigChar = card ? card.querySelector('.char-big').textContent : '';
     if (!bigChar) return;
-    // Visual feedback
-    this.style.transform = 'scale(1.3)';
+    // Visual feedback - bounce animation
+    this.style.transform = 'scale(1.4)';
+    this.style.transition = 'transform 0.1s ease';
     var self = this;
-    setTimeout(function() { self.style.transform = ''; }, 200);
-    // Speak the character in Chinese
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-      var u = new SpeechSynthesisUtterance(bigChar);
-      u.lang = 'zh-CN';
-      u.rate = 0.6;
-      u.pitch = 1.1;
-      u.volume = 1;
-      u.onerror = function() {
-        // Fallback: try with 'zh' or default voice
-        var u2 = new SpeechSynthesisUtterance(bigChar);
-        u2.lang = 'zh';
-        u2.rate = 0.6;
-        window.speechSynthesis.speak(u2);
-      };
-      window.speechSynthesis.speak(u);
-    }
-    showToast('\uD83D\uDD0A 发音: ' + bigChar);
+    setTimeout(function() { self.style.transform = ''; }, 150);
+    // Speak with cute child voice
+    speakChildVoice(bigChar, 'zh-CN', 0.5, 2.5);
+    showToast('🔊 ' + bigChar + ' 跟我读～');
   });
 });
 
@@ -885,52 +1000,28 @@ if (poemReadBtn) {
   poemReadBtn.addEventListener('click', function() {
     if (isPoemReading) return;
     isPoemReading = true;
-    poemReadBtn.textContent = '🔊 正在朗读...';
+    poemReadBtn.textContent = '🎤 正在朗读...';
     poemReadBtn.classList.add('reading');
     var p = poemsData[currentPoemIdx];
-    var lines = p.lines.replace(/\n/g, '，');
-    // Use SpeechSynthesis API with iOS fixes
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      // iOS Safari often pauses speechSynthesis - must resume
-      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-      var u = new SpeechSynthesisUtterance(lines);
-      u.lang = 'zh-CN';
-      u.rate = 0.7;
-      u.pitch = 1.1;
-      u.volume = 1;
-      u.onend = function() {
+    // Break poem into lines for natural pausing
+    var lines = p.lines.split('\n');
+    var idx = 0;
+    function speakNextLine() {
+      if (idx >= lines.length) {
         isPoemReading = false;
         poemReadBtn.textContent = '🔊 朗读古诗';
         poemReadBtn.classList.remove('reading');
-      };
-      u.onerror = function() {
-        // Fallback: try zh lang
-        window.speechSynthesis.cancel();
-        var u2 = new SpeechSynthesisUtterance(lines);
-        u2.lang = 'zh';
-        u2.rate = 0.7;
-        u2.pitch = 1.1;
-        u2.onend = function() {
-          isPoemReading = false;
-          poemReadBtn.textContent = '🔊 朗读古诗';
-          poemReadBtn.classList.remove('reading');
-        };
-        u2.onerror = function() {
-          isPoemReading = false;
-          poemReadBtn.textContent = '🔊 朗读古诗';
-          poemReadBtn.classList.remove('reading');
-          showToast('⚠️ 语音朗读暂不可用');
-        };
-        window.speechSynthesis.speak(u2);
-      };
-      window.speechSynthesis.speak(u);
-    } else {
-      isPoemReading = false;
-      poemReadBtn.textContent = '🔊 朗读古诗';
-      poemReadBtn.classList.remove('reading');
-      showToast('⚠️ 此设备不支持语音朗读');
+        return;
+      }
+      var line = lines[idx].trim();
+      if (!line) { idx++; speakNextLine(); return; }
+      speakChildVoice(line, 'zh-CN', 0.55, 2.2).then(function() {
+        idx++;
+        // Short pause between lines
+        setTimeout(speakNextLine, 400);
+      });
     }
+    speakNextLine();
   });
 }
 
@@ -946,6 +1037,97 @@ document.querySelectorAll('.char-card').forEach(function(card) {
     showToast('\uD83D\uDCDD ' + c + ' (' + py + ')');
   });
 });
+
+// ===== PWA Install Prompt =====
+var deferredPrompt = null;
+var installBanner = document.getElementById('installBanner');
+var installBtn = document.getElementById('installBtn');
+var installDismiss = document.getElementById('installDismiss');
+var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+var isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+
+function showInstallPrompt() {
+  if (isStandalone) return; // Already installed
+  if (installBanner) {
+    if (isIOS) {
+      // iOS: show instructions banner
+      installBanner.querySelector('.install-text').textContent = '点下方分享按钮 → 添加到主屏幕';
+      installBtn.textContent = '📲 如何添加';
+      installBtn.onclick = function() {
+        openModal('📲 添加到主屏幕', '<div style="text-align:center;padding:20px">' +
+          '<p style="font-size:18px;margin-bottom:16px;font-family:var(--font-heading)">iPhone / iPad 操作步骤</p>' +
+          '<div style="text-align:left;font-size:15px;line-height:2.2;color:var(--text-secondary)">' +
+          '<p>1️⃣ 点击底部 <b>分享按钮</b> ⬆️</p>' +
+          '<p>2️⃣ 向下滑动找到<b>「添加到主屏幕」</b></p>' +
+          '<p>3️⃣ 点击右上角<b>「添加」</b></p>' +
+          '</div>' +
+          '<p style="margin-top:16px;font-size:13px;color:var(--text-muted)">添加后桌面会出现萌学乐园图标，点击即可全屏使用 ✨</p>' +
+          '<button class="pow-read-btn" onclick="closeModal()" style="margin-top:12px">👍 知道啦</button>' +
+          '</div>');
+      };
+    }
+    installBanner.classList.add('show');
+  }
+}
+
+// Capture beforeinstallprompt (Android Chrome)
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (installBanner) {
+    installBanner.querySelector('.install-text').textContent = '把萌学乐园加到手机桌面吧 ✨';
+    installBtn.textContent = '📲 添加到主屏幕';
+    installBtn.onclick = function() {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(result) {
+        if (result.outcome === 'accepted') {
+          showToast('✅ 添加到主屏幕成功！');
+        }
+        deferredPrompt = null;
+        installBanner.classList.remove('show');
+      });
+    };
+    installBanner.classList.add('show');
+  }
+});
+
+// Also show after user has engaged with the app
+var installShown = false;
+window.addEventListener('appinstalled', function() {
+  installBanner && installBanner.classList.remove('show');
+  showToast('🎉 安装成功！');
+});
+
+// Show install prompt after 3 seconds of page load
+setTimeout(function() {
+  if (!installShown && !isStandalone) {
+    installShown = true;
+    showInstallPrompt();
+  }
+}, 3000);
+
+// Show again after user has clicked around a bit
+var clickCount = 0;
+document.addEventListener('click', function() {
+  clickCount++;
+  if (clickCount === 5 && !installShown && !isStandalone) {
+    installShown = true;
+    showInstallPrompt();
+  }
+});
+
+// Dismiss button
+if (installDismiss) {
+  installDismiss.addEventListener('click', function() {
+    installBanner.classList.remove('show');
+    // Show again in 2 minutes
+    setTimeout(function() {
+      if (!isStandalone && deferredPrompt) {
+        installBanner.classList.add('show');
+      }
+    }, 120000);
+  });
+}
 
 // ===== Service Worker Registration =====
 if ('serviceWorker' in navigator) {
