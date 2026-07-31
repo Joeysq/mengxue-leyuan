@@ -1065,3 +1065,213 @@ html, body {
   border-color: var(--primary);
   color: var(--white);
 }
+
+/* ===== Modal Overlay ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 2000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.modal-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.modal-content {
+  width: 100%;
+  max-width: 430px;
+  max-height: 70vh;
+  background: var(--bg);
+  border-radius: 24px 24px 0 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-shadow: 0 -4px 24px var(--shadow-strong);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 20px 12px;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 1;
+}
+.modal-header h3 {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  color: var(--text);
+  font-weight: 700;
+}
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  border: none;
+  background: var(--white);
+  color: var(--text-secondary);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.modal-close:active { background: var(--primary-light); }
+.modal-body { padding: 0 20px 30px; }
+
+/* Dialogue phrases inside modal */
+.dialogue-phrase {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dialogue-en {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  color: var(--primary);
+  font-weight: 700;
+}
+.dialogue-cn {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.dialogue-speaker {
+  font-size: 20px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.dialogue-tip {
+  text-align: center;
+  color: var(--text-muted);
+  font-family: var(--font-heading);
+  font-size: 13px;
+  padding: 12px 0;
+}
+
+/* Video player simulation inside modal */
+.video-player-sim {
+  background: var(--text);
+  border-radius: var(--radius-md);
+  height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.video-player-sim .play-icon {
+  font-size: 56px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+.video-player-sim .play-text {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  color: var(--white);
+  font-weight: 700;
+  opacity: 0.8;
+}
+.video-player-link {
+  display: block;
+  text-align: center;
+  padding: 12px;
+  background: var(--primary);
+  color: var(--white);
+  border-radius: 24px;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.video-player-link:active { opacity: 0.85; }
+
+/* ===== Mini Player ===== */
+.mini-player {
+  position: fixed;
+  bottom: calc(var(--nav-height) + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  width: calc(100% - 40px);
+  max-width: 390px;
+  background: var(--white);
+  border-radius: 16px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1500;
+  box-shadow: 0 4px 20px var(--shadow-strong);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.mini-player.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.mini-player-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.mini-player-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mini-player-title {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-player-sub {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.mini-player-controls {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.mini-player-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+.mini-player-btn:first-child {
+  background: var(--primary);
+  color: var(--white);
+}
+.mini-player-btn:last-child {
+  background: var(--primary-light);
+  color: var(--text-secondary);
+}
+.mini-player-btn:active { transform: scale(0.92); }
+.mini-player-btn.playing { background: #EF5350; }
