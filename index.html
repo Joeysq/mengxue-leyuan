@@ -127,6 +127,40 @@
       <div class="math-feedback" id="mathFeedback"></div>
       <button class="math-next-btn" id="mathNextBtn" style="display:none">👉 下一题</button>
 
+      <!-- 思维训练 Section -->
+      <div id="section-thinking" class="learn-header">
+        <h2>🧩 思维训练</h2>
+        <p>观察 · 推理 · 找规律</p>
+      </div>
+      <div class="think-question-card card">
+        <span class="think-question" id="thinkQuestion">🔴 🔵 🔴 🔵 🔴 ?</span>
+      </div>
+      <div class="think-options" id="thinkOptions"></div>
+      <div class="math-feedback" id="thinkFeedback"></div>
+      <button class="math-next-btn" id="thinkNextBtn" style="display:none">👉 下一题</button>
+
+      <!-- 古诗 Section -->
+      <div id="section-poems" class="learn-header">
+        <h2>🏮 古诗百首</h2>
+        <p>每周一首 · 腹有诗书气自华</p>
+      </div>
+      <div class="learn-progress">
+        <div class="learn-progress-bar"><div class="learn-progress-fill" id="poemProgressBar" style="width:17%"></div></div>
+        <span class="learn-progress-text" id="poemProgress">已学 2/12</span>
+      </div>
+      <div class="poem-of-week card" id="poemCard" style="margin:0 20px 12px">
+        <div class="pow-header">
+          <span class="pow-badge">📜 本周古诗</span>
+          <span class="pow-author" id="poemAuthor"></span>
+        </div>
+        <h3 class="pow-title" id="poemTitle"></h3>
+        <div class="pow-lines" id="poemLines"></div>
+        <div class="pow-note" id="poemNote"></div>
+        <button class="pow-read-btn" id="poemReadBtn">🔊 朗读古诗</button>
+      </div>
+      <div class="poem-list-title" style="font-family:var(--font-heading);font-size:16px;color:var(--text);font-weight:700;padding:0 20px;margin-bottom:8px">📚 古诗列表</div>
+      <div id="poemList" style="padding:0 20px"></div>
+
       <div class="spacer-120"></div>
     </div>
 
@@ -180,17 +214,36 @@
           <!-- SSS Songs -->
           <div id="english-sub-songs" style="display:none">
             <h3>🎵 SSS 儿歌</h3>
-            <p class="english-subtitle">49 首经典英文儿歌</p>
+            <p class="english-subtitle">25 首经典英文儿歌</p>
             <div class="tag-scroll">
               <span class="tag-item active">全部</span><span class="tag-item">🐶 动物</span><span class="tag-item">🔢 数字</span><span class="tag-item">🎨 颜色</span><span class="tag-item">🦵 身体</span><span class="tag-item">🍎 食物</span>
             </div>
             <div class="song-list" style="margin-top:12px">
-              <div class="song-card"><span class="song-num c1">01</span><div class="song-info"><span class="song-title">Baby Shark</span><span class="song-sub">鲨鱼宝宝</span></div><span style="font-size:22px;color:#FF7EB3">▶️</span><span class="song-duration">2:15</span></div>
-              <div class="song-card"><span class="song-num c2">02</span><div class="song-info"><span class="song-title">Twinkle Twinkle Little Star</span><span class="song-sub">一闪一闪小星星</span></div><span style="font-size:22px;color:#FF7EB3">▶️</span></div>
-              <div class="song-card"><span class="song-num c3">03</span><div class="song-info"><span class="song-title">Old MacDonald Had a Farm</span><span class="song-sub">老麦克唐纳有个农场</span></div><span style="font-size:22px;color:#FF7EB3">▶️</span></div>
-              <div class="song-card"><span class="song-num c4">04</span><div class="song-info"><span class="song-title">If You're Happy and You Know It</span><span class="song-sub">如果你感到幸福</span></div><span style="font-size:22px;color:#FF7EB3">▶️</span></div>
-              <div class="song-card"><span class="song-num c5">05</span><div class="song-info"><span class="song-title">The Wheels on the Bus</span><span class="song-sub">公交车的轮子</span></div><span style="font-size:22px;color:#FF7EB3">▶️</span></div>
-              <p style="text-align:center;color:var(--text-muted);font-family:var(--font-heading);font-size:13px;padding:10px">还有 44 首儿歌 ↓</p>
+              <div class="song-card" data-cat="animal"><span class="song-num c1">01</span><div class="song-info"><span class="song-title">Baby Shark</span><span class="song-sub">鲨鱼宝宝</span></div><span class="song-play-btn">▶️</span><span class="song-duration">2:15</span></div>
+              <div class="song-card"><span class="song-num c2">02</span><div class="song-info"><span class="song-title">Twinkle Twinkle Little Star</span><span class="song-sub">一闪一闪小星星</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="animal"><span class="song-num c3">03</span><div class="song-info"><span class="song-title">Old MacDonald Had a Farm</span><span class="song-sub">老麦克唐纳有个农场</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="body"><span class="song-num c4">04</span><div class="song-info"><span class="song-title">If You're Happy and You Know It</span><span class="song-sub">如果你感到幸福</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card"><span class="song-num c5">05</span><div class="song-info"><span class="song-title">The Wheels on the Bus</span><span class="song-sub">公交车的轮子</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="animal"><span class="song-num c6">06</span><div class="song-info"><span class="song-title">BINGO</span><span class="song-sub">宾果</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="body"><span class="song-num c7">07</span><div class="song-info"><span class="song-title">Head, Shoulders, Knees and Toes</span><span class="song-sub">头肩膀膝盖脚趾</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="number animal"><span class="song-num c8">08</span><div class="song-info"><span class="song-title">Five Little Ducks</span><span class="song-sub">五只小鸭子</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card"><span class="song-num c9">09</span><div class="song-info"><span class="song-title">ABC Song</span><span class="song-sub">字母歌</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card"><span class="song-num c10">10</span><div class="song-info"><span class="song-title">Rain Rain Go Away</span><span class="song-sub">雨啊雨啊快走开</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card"><span class="song-num c11">11</span><div class="song-info"><span class="song-title">Row Row Row Your Boat</span><span class="song-sub">划船歌</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card"><span class="song-num c12">12</span><div class="song-info"><span class="song-title">London Bridge Is Falling Down</span><span class="song-sub">伦敦桥要倒了</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="animal"><span class="song-num c13">13</span><div class="song-info"><span class="song-title">Mary Had a Little Lamb</span><span class="song-sub">玛丽有只小羊羔</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="animal"><span class="song-num c14">14</span><div class="song-info"><span class="song-title">Itsy Bitsy Spider</span><span class="song-sub">小小蜘蛛</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card"><span class="song-num c15">15</span><div class="song-info"><span class="song-title">Humpty Dumpty</span><span class="song-sub">矮胖子</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="number"><span class="song-num c16">16</span><div class="song-info"><span class="song-title">Hickory Dickory Dock</span><span class="song-sub">滴答滴答钟声响</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="number"><span class="song-num c17">17</span><div class="song-info"><span class="song-title">One Two Buckle My Shoe</span><span class="song-sub">一二系鞋带</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="number"><span class="song-num c18">18</span><div class="song-info"><span class="song-title">Ten in the Bed</span><span class="song-sub">十个在床上</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="number animal"><span class="song-num c19">19</span><div class="song-info"><span class="song-title">Five Little Monkeys</span><span class="song-sub">五只小猴子</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="number"><span class="song-num c20">20</span><div class="song-info"><span class="song-title">This Old Man</span><span class="song-sub">这位老先生</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="animal"><span class="song-num c21">21</span><div class="song-info"><span class="song-title">Baa Baa Black Sheep</span><span class="song-sub">咩咩小黑羊</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="animal"><span class="song-num c22">22</span><div class="song-info"><span class="song-title">Hey Diddle Diddle</span><span class="song-sub">稀奇真稀奇</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card"><span class="song-num c23">23</span><div class="song-info"><span class="song-title">Jack and Jill</span><span class="song-sub">杰克和吉尔</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="animal"><span class="song-num c24">24</span><div class="song-info"><span class="song-title">Little Bo Peep</span><span class="song-sub">小牧羊女</span></div><span class="song-play-btn">▶️</span></div>
+              <div class="song-card" data-cat="food"><span class="song-num c25">25</span><div class="song-info"><span class="song-title">The Muffin Man</span><span class="song-sub">松饼人</span></div><span class="song-play-btn">▶️</span></div>
             </div>
           </div>
 
