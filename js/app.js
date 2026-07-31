@@ -1093,22 +1093,32 @@ function getInstallInstructionsHTML() {
       '<button class="pow-read-btn" onclick="closeModal()" style="margin-top:12px">👍 知道啦</button>' +
       '</div>';
   }
-  // Huawei / Android instructions
+
+  // Android / Huawei / other browsers
+  // Different Chinese browsers use different names; be comprehensive
+  var options = '「添加到桌面」「添加到主屏幕」「安装应用」「添加快捷方式」';
   var step1 = '点击右上角 <b>⋮ 菜单</b> 或 <b>☰</b>';
-  var step2 = '找到 <b>「添加到桌面」</b> 或 <b>「添加至桌面」</b>';
+  var step2 = '寻找 ' + options + ' 等类似选项';
+  var fallback = '如果菜单里没有，可以先「收藏/书签」这个网页，然后去书签里长按它，选择「添加到桌面」';
+
   if (isHuawei) {
-    step1 = '点击底部中间 <b>☰ 菜单按钮</b>';
-    step2 = '找到 <b>「添加到桌面」</b>';
+    step1 = '点击底部/右上角 <b>☰ 或 ⋮ 菜单</b>';
+    step2 = '寻找 ' + options + '（华为浏览器也可能在「工具箱」里）';
+    fallback = '如果找不到，打开「书签」→ 长按「萌学乐园」→ 选择「添加到桌面」；或长按桌面空白处 → 窗口小工具 → 浏览器 → 网址快捷方式';
   }
+
   return '<div style="text-align:center;padding:20px">' +
     '<p style="font-size:40px;margin-bottom:12px">📲</p>' +
     '<p style="font-size:18px;margin-bottom:16px;font-family:var(--font-heading)">' + browser + '浏览器 · 添加桌面</p>' +
-    '<div style="text-align:left;font-size:15px;line-height:2.5;color:var(--text-secondary);padding:0 10px">' +
+    '<div style="text-align:left;font-size:15px;line-height:2.4;color:var(--text-secondary);padding:0 8px">' +
     '<p>1️⃣ ' + step1 + '</p>' +
     '<p>2️⃣ ' + step2 + '</p>' +
     '<p>3️⃣ 点击 <b>「添加」</b> 确认</p>' +
     '</div>' +
-    '<p style="margin-top:16px;font-size:13px;color:var(--text-muted)">桌面出现萌学乐园图标就成功啦 ✨</p>' +
+    '<div style="margin-top:14px;padding:12px 14px;background:var(--bg-warm);border-radius:12px;font-size:13px;color:var(--text-secondary);text-align:left;line-height:1.7">' +
+    '<b>💡 找不到选项？</b><br>' + fallback +
+    '</div>' +
+    '<p style="margin-top:14px;font-size:13px;color:var(--text-muted)">不同浏览器名称可能不同，意思相近即可 ✨</p>' +
     '<button class="pow-read-btn" onclick="closeModal()" style="margin-top:12px">👍 知道啦</button>' +
     '</div>';
 }
