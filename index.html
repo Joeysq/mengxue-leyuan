@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="萌学乐园">
+<meta name="theme-color" content="#FFF5F5">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>萌学乐园</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-container">
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="status-time" id="statusTime">9:41</span>
+    <div class="status-icons">
+      <div class="status-signal" id="statusSignal">
+        <div class="status-bar-dot"></div><div class="status-bar-dot"></div>
+        <div class="status-bar-dot"></div><div class="status-bar-dot"></div>
+      </div>
+      <div class="status-battery" id="statusBattery">
+        <div class="status-battery-frame"><div class="status-battery-fill" style="width:70%"></div></div>
+        <div class="status-battery-cap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Content Area -->
+  <div class="tab-content-area">
+
+    <!-- ============ 首页 ============ -->
+    <div class="tab-page active" id="tab-home">
+      <div class="greeting-row" style="margin-top:8px">
+        <div class="greeting-text">
+          <h2>早上好，小宝贝！☀️</h2>
+          <p>今天又是元气满满的一天～</p>
+        </div>
+        <div class="pet-avatar-btn">🐣</div>
+      </div>
+
+      <!-- Pet Card -->
+      <div class="card pet-card">
+        <div class="pet-card-header">
+          <div>
+            <div class="pet-info"><h3>小萌</h3><span class="pet-level">Lv.3</span></div>
+            <span class="pet-exp-text">EXP 140/200</span>
+          </div>
+          <span class="streak-badge">🔥 连续 7 天</span>
+        </div>
+        <div class="xp-bar-container">
+          <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:70%"></div></div>
+        </div>
+        <div class="food-row">
+          <span class="food-item">🍎 ×3</span>
+          <span class="food-item">🍰 ×2</span>
+          <span class="food-item">🍭 ×5</span>
+        </div>
+      </div>
+
+      <!-- Module Grid -->
+      <div class="section-title">📚 今日学习</div>
+      <div class="module-grid">
+        <div class="module-card module-pink" data-module="汉字学习"><span class="module-icon">📝</span><span class="module-name">汉字学习</span><span class="module-sub">每日5字</span></div>
+        <div class="module-card module-orange" data-module="算术天地"><span class="module-icon">🔢</span><span class="module-name">算术天地</span><span class="module-sub">10以内加减</span></div>
+        <div class="module-card module-blue" data-module="思维训练"><span class="module-icon">🧩</span><span class="module-name">思维训练</span><span class="module-sub">逻辑推理</span></div>
+        <div class="module-card module-green" data-module="英语启蒙"><span class="module-icon">🔤</span><span class="module-name">英语启蒙</span><span class="module-sub">听说读写</span></div>
+        <div class="module-card module-yellow" data-module="古诗100首"><span class="module-icon">🏮</span><span class="module-name">古诗百首</span><span class="module-sub">每周一首</span></div>
+        <div class="module-card module-purple" data-module="每日拓展"><span class="module-icon">🌟</span><span class="module-name">每日拓展</span><span class="module-sub">小知识</span></div>
+      </div>
+
+      <!-- English Entry -->
+      <div class="entry-card card" onclick="switchTab('english')">
+        <span class="entry-icon">🇬🇧</span>
+        <div class="entry-text"><h4>英语启蒙工作台</h4><p>动画·儿歌·口语·绘本·TPR·词典</p></div>
+        <span class="entry-arrow">›</span>
+      </div>
+
+      <!-- Daily Challenge -->
+      <div class="challenge-card card">
+        <span style="font-size:32px">🏆</span>
+        <div class="challenge-info"><h4>每日挑战</h4><p>完成3项任务获得额外奖励</p></div>
+        <span class="challenge-badge">2/3</span>
+      </div>
+
+      <div class="spacer-120"></div>
+    </div>
+
+    <!-- ============ 学习 ============ -->
+    <div class="tab-page" id="tab-learn">
+      <div class="learn-header" style="margin-top:8px">
+        <h2>📝 汉字学习</h2>
+        <p>每日 5 字 · 跟读打卡</p>
+      </div>
+      <div class="learn-progress">
+        <div class="learn-progress-bar"><div class="learn-progress-fill" style="width:40%"></div></div>
+        <span class="learn-progress-text">2/5</span>
+      </div>
+      <!-- Character cards -->
+      <div class="char-card card"><span class="char-big">日</span><span class="char-detail"><span class="char-pinyin">rì</span><span class="char-words">🌞 日出 · 日历</span></span><span class="char-voice">🔊</span></div>
+      <div class="char-card card"><span class="char-big">月</span><span class="char-detail"><span class="char-pinyin">yuè</span><span class="char-words">🌙 月亮 · 月饼</span></span><span class="char-voice">🔊</span></div>
+      <div class="char-card card"><span class="char-big">水</span><span class="char-detail"><span class="char-pinyin">shuǐ</span><span class="char-words">💧 水果 · 喝水</span></span><span class="char-voice">🔊</span></div>
+      <div class="char-card card"><span class="char-big">火</span><span class="char-detail"><span class="char-pinyin">huǒ</span><span class="char-words">🔥 火车 · 火山</span></span><span class="char-voice">🔊</span></div>
+      <div class="char-card card"><span class="char-big">木</span><span class="char-detail"><span class="char-pinyin">mù</span><span class="char-words">🌳 木头 · 树木</span></span><span class="char-voice">🔊</span></div>
+      <button class="checkin-btn" onclick="showToast('🎤 开始跟读打卡！+10 XP')">🎤 跟读打卡</button>
+
+      <!-- Math Section Divider -->
+      <div class="learn-header">
+        <h2>🔢 算术天地</h2>
+        <p>10 以内加减法</p>
+      </div>
+      <div class="learn-progress">
+        <div class="learn-progress-bar"><div class="learn-progress-fill" id="mathProgressBar" style="width:30%"></div></div>
+        <span class="learn-progress-text" id="mathProgress">已完成 0/10</span>
+      </div>
+      <div class="math-question-card card">
+        <span class="math-question" id="mathQuestion">3 + 2 = ?</span>
+      </div>
+      <div class="math-options" id="mathOptions"></div>
+      <div class="math-feedback" id="mathFeedback"></div>
+      <button class="math-next-btn" id="mathNextBtn" style="display:none">👉 下一题</button>
+
+      <div class="spacer-120"></div>
+    </div>
+
+    <!-- ============ 英语 ============ -->
+    <div class="tab-page" id="tab-english">
+      <div class="english-container" style="flex:1">
+        <!-- Sidebar -->
+        <div class="english-sidebar">
+          <div class="english-sidebar-item active">
+            <span class="sidebar-icon">🎬</span><span class="sidebar-label">动画</span>
+          </div>
+          <div class="english-sidebar-item">
+            <span class="sidebar-icon">🎵</span><span class="sidebar-label">儿歌</span>
+          </div>
+          <div class="english-sidebar-item">
+            <span class="sidebar-icon">💬</span><span class="sidebar-label">口语</span>
+          </div>
+          <div class="english-sidebar-item">
+            <span class="sidebar-icon">📖</span><span class="sidebar-label">绘本</span>
+          </div>
+          <div class="english-sidebar-item">
+            <span class="sidebar-icon">👐</span><span class="sidebar-label">TPR</span>
+          </div>
+          <div class="english-sidebar-item">
+            <span class="sidebar-icon">📚</span><span class="sidebar-label">词典</span>
+          </div>
+        </div>
+        <!-- Content -->
+        <div class="english-main">
+          <!-- Animation -->
+          <div id="english-sub-animation">
+            <h3>🎬 英语动画</h3>
+            <p class="english-subtitle">边看边学，快乐启蒙</p>
+            <div class="video-card card">
+              <div class="video-thumb pink">🦈</div>
+              <div class="video-info"><h4>Yakka Dee</h4><p>BBC 出品 · 单词启蒙</p></div>
+              <span class="video-play">▶️</span>
+            </div>
+            <div class="video-card card">
+              <div class="video-thumb blue">🎵</div>
+              <div class="video-info"><h4>Super Simple Songs</h4><p>经典英文儿歌</p></div>
+              <span class="video-play">▶️</span>
+            </div>
+            <div class="video-card card">
+              <div class="video-thumb green">🐶</div>
+              <div class="video-info"><h4>Didi's Day</h4><p>日常情景对话</p></div>
+              <span class="video-play">▶️</span>
+            </div>
+          </div>
+
+          <!-- SSS Songs -->
+          <div id="english-sub-songs" style="display:none">
+            <h3>🎵 SSS 儿歌</h3>
+            <p class="english-subtitle">49 首经典英文儿歌</p>
+            <div class="tag-scroll">
+              <span class="tag-item active">全部</span><span class="tag-item">🐶 动物</span><span class="tag-item">🔢 数字</span><span class="tag-item">🎨 颜色</span><span class="tag-item">🦵 身体</span><span class="tag-item">🍎 食物</span>
+            </div>
+            <div class="song-list" style="margin-top:12px">
+              <div class="song-card"><span class="song-num c1">01</span><div class="song-info"><span class="song-title">Baby Shark</span><span class="song-sub">鲨鱼宝宝</span></div><span style="font-size:22px;color:#FF7EB3">▶️</span><span class="song-duration">2:15</span></div>
+              <div class="song-card"><span class="song-num c2">02</span><div class="song-info"><span class="song-title">Twinkle Twinkle Little Star</span><span class="song-sub">一闪一闪小星星</span></div><span style="font-size:22px;color:#FF7EB3">▶️</span></div>
+              <div class="song-card"><span class="song-num c3">03</span><div class="song-info"><span class="song-title">Old MacDonald Had a Farm</span><span class="song-sub">老麦克唐纳有个农场</span></div><span style="font-size:22px;color:#FF7EB3">▶️</span></div>
+              <div class="song-card"><span class="song-num c4">04</span><div class="song-info"><span class="song-title">If You're Happy and You Know It</span><span class="song-sub">如果你感到幸福</span></div><span style="font-size:22px;color:#FF7EB3">▶️</span></div>
+              <div class="song-card"><span class="song-num c5">05</span><div class="song-info"><span class="song-title">The Wheels on the Bus</span><span class="song-sub">公交车的轮子</span></div><span style="font-size:22px;color:#FF7EB3">▶️</span></div>
+              <p style="text-align:center;color:var(--text-muted);font-family:var(--font-heading);font-size:13px;padding:10px">还有 44 首儿歌 ↓</p>
+            </div>
+          </div>
+
+          <!-- Oral English -->
+          <div id="english-sub-oral" style="display:none">
+            <h3>💬 亲子口语</h3>
+            <p class="english-subtitle">8 个生活场景</p>
+            <div class="oral-section">
+              <div class="oral-section-title">📅 今日推荐</div>
+              <div class="oral-rec-card">
+                <div class="oral-rec-icon">🍽️</div>
+                <div class="oral-rec-info">
+                  <span class="oral-name">用餐时间</span><span class="oral-sub">Meal Time · 20句对话</span><span class="oral-tag">⭐ 推荐场景</span>
+                </div>
+                <button class="oral-start-btn">开始学习</button>
+              </div>
+              <div class="oral-section-title">🎯 全部场景 (8个)</div>
+              <div class="oral-scene-grid">
+                <div class="oral-scene-card"><span class="scene-icon">🪥</span><span class="scene-name">刷牙洗漱</span><span class="scene-en">Brush &amp; Wash</span><span class="scene-count">💬 15句</span></div>
+                <div class="oral-scene-card"><span class="scene-icon">🍽️</span><span class="scene-name">用餐时间</span><span class="scene-en">Meal Time</span><span class="scene-count">💬 20句</span></div>
+                <div class="oral-scene-card"><span class="scene-icon">👗</span><span class="scene-name">穿衣打扮</span><span class="scene-en">Get Dressed</span><span class="scene-count">💬 12句</span></div>
+                <div class="oral-scene-card"><span class="scene-icon">🚗</span><span class="scene-name">出行路上</span><span class="scene-en">On the Way</span><span class="scene-count">💬 18句</span></div>
+                <div class="oral-scene-card"><span class="scene-icon">🎮</span><span class="scene-name">游戏时间</span><span class="scene-en">Play Time</span><span class="scene-count">💬 25句</span></div>
+                <div class="oral-scene-card"><span class="scene-icon">🌙</span><span class="scene-name">睡前时间</span><span class="scene-en">Bedtime</span><span class="scene-count">💬 15句</span></div>
+                <div class="oral-scene-card"><span class="scene-icon">😊</span><span class="scene-name">情绪表达</span><span class="scene-en">Feelings</span><span class="scene-count">💬 20句</span></div>
+                <div class="oral-scene-card"><span class="scene-icon">🙏</span><span class="scene-name">礼貌用语</span><span class="scene-en">Manners</span><span class="scene-count">💬 10句</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Books placeholder -->
+          <div id="english-sub-books" style="display:none">
+            <h3>📖 英文绘本</h3>
+            <p class="english-subtitle">打卡式阅读，循序渐进</p>
+            <p style="text-align:center;color:var(--text-muted);padding:40px;font-family:var(--font-heading)">🚧 绘本内容准备中...</p>
+          </div>
+          <!-- TPR placeholder -->
+          <div id="english-sub-tpr" style="display:none">
+            <h3>👐 TPR 教学</h3>
+            <p class="english-subtitle">分类动作卡片，边做边学</p>
+            <p style="text-align:center;color:var(--text-muted);padding:40px;font-family:var(--font-heading)">🚧 TPR 内容准备中...</p>
+          </div>
+          <!-- Dict placeholder -->
+          <div id="english-sub-dict" style="display:none">
+            <h3>📚 中英词典</h3>
+            <p class="english-subtitle">点读发音，积累词汇</p>
+            <p style="text-align:center;color:var(--text-muted);padding:40px;font-family:var(--font-heading)">🚧 词典内容准备中...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 奖励 ============ -->
+    <div class="tab-page" id="tab-rewards">
+      <div class="reward-header" style="margin-top:8px">
+        <h2>🏆 奖励中心</h2>
+        <p>每份努力都值得被看见</p>
+      </div>
+      <div class="card reward-pet-card">
+        <div class="reward-pet-top"><span style="font-size:40px">🐣</span><div><span class="reward-pet-name">小萌</span><span class="reward-pet-level"> Lv.3</span></div></div>
+        <div class="xp-bar-container">
+          <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:70%"></div></div>
+        </div>
+        <div class="reward-stats">
+          <div class="reward-stat">EXP<br><span>140/200</span></div>
+          <div class="reward-stat">连续打卡<br><span>🔥 7天</span></div>
+          <div class="reward-stat">本周积分<br><span>⭐ 85</span></div>
+        </div>
+        <div class="food-inventory">
+          <span class="food-inventory-item">🍎 ×3</span>
+          <span class="food-inventory-item">🍰 ×2</span>
+          <span class="food-inventory-item">🍭 ×5</span>
+        </div>
+      </div>
+
+      <div class="section-title">🍬 食物库存</div>
+      <div class="reward-food-grid">
+        <div class="food-card"><span class="food-icon">🍎</span><span class="food-name">苹果</span><span class="food-xp">+10 XP</span></div>
+        <div class="food-card"><span class="food-icon">🍰</span><span class="food-name">蛋糕</span><span class="food-xp">+25 XP</span></div>
+        <div class="food-card"><span class="food-icon">🍭</span><span class="food-name">棒棒糖</span><span class="food-xp">+50 XP</span></div>
+      </div>
+
+      <div class="poems-section">
+        <h4>📜 已学古诗</h4>
+        <div class="poems-tags">
+          <span class="poem-tag">咏鹅</span><span class="poem-tag">静夜思</span><span class="poem-tag">春晓</span>
+          <span class="poem-tag">悯农</span><span class="poem-tag">登鹳雀楼</span><span class="poem-tag">草</span>
+          <span class="poem-tag">望庐山瀑布</span><span class="poem-tag">江雪</span><span class="poem-tag">绝句</span>
+          <span class="poem-tag">游子吟</span><span class="poem-tag">元日</span><span class="poem-tag">小池</span>
+        </div>
+      </div>
+
+      <div class="spacer-120"></div>
+    </div>
+
+    <!-- ============ 我的 ============ -->
+    <div class="tab-page" id="tab-mine">
+      <div class="mine-header" style="margin-top:8px">
+        <h2>📋 计划备忘录</h2>
+        <div class="mine-avatar">🐣</div>
+      </div>
+
+      <div class="task-group-title">📚 今日学习任务</div>
+      <div class="task-list" id="taskList1">
+        <div class="task-item"><span class="task-check"></span><span class="task-label">汉字打卡 5 个字</span></div>
+        <div class="task-item"><span class="task-check done">✓</span><span class="task-label done">算术练习 10 道题</span></div>
+        <div class="task-item"><span class="task-check"></span><span class="task-label">英语动画 15 分钟</span></div>
+      </div>
+
+      <div class="task-group-title">🏠 生活习惯</div>
+      <div class="task-list">
+        <div class="task-item"><span class="task-check done">✓</span><span class="task-label done">自己刷牙洗脸</span></div>
+        <div class="task-item"><span class="task-check"></span><span class="task-label">整理玩具和书</span></div>
+        <div class="task-item"><span class="task-check"></span><span class="task-label">早睡早起不赖床</span></div>
+      </div>
+
+      <div class="add-task-btn" id="addTaskBtn">＋ 添加新任务</div>
+
+      <div class="spacer-120"></div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active" data-tab="home">
+      <span class="nav-icon">🏠</span>首页
+    </div>
+    <div class="nav-item" data-tab="learn">
+      <span class="nav-icon">📝</span>学习
+    </div>
+    <div class="nav-item" data-tab="english">
+      <span class="nav-icon">🔤</span>英语
+    </div>
+    <div class="nav-item" data-tab="rewards">
+      <span class="nav-icon">🏆</span>奖励
+    </div>
+    <div class="nav-item" data-tab="mine">
+      <span class="nav-icon">😊</span>我的
+    </div>
+  </div>
+
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>
