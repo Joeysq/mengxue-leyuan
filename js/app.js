@@ -1043,10 +1043,30 @@ var deferredPrompt = null;
 var installBanner = document.getElementById('installBanner');
 var installBtn = document.getElementById('installBtn');
 var installDismiss = document.getElementById('installDismiss');
+var mineInstallBtn = document.getElementById('mineInstallBtn');
 var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 var isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
+// Browser detection
+var ua = navigator.userAgent || '';
+var isWeChat = /MicroMessenger/i.test(ua);
+var isQQ = /QQ\//i.test(ua) && !/MicroMessenger/i.test(ua);
+var isBaidu = /baiduboxapp|baidubrowser/i.test(ua);
+var isHuawei = /HuaweiBrowser|HUAWEI|HarmonyOS/i.test(ua);
+var isUC = /UCBrowser|UCWEB/i.test(ua);
+
+function getBrowserName() {
+  if (isWeChat) return '微信';
+  if (isQQ) return 'QQ';
+  if (isBaidu) return '百度';
+  if (isHuawei) return '华为';
+  if (isUC) return 'UC';
+  if (isIOS) return 'Safari';
+  return '浏览器';
+}
+
 function getInstallInstructionsHTML() {
+  var browser = getBrowserName();
   if (isIOS) {
     return '<div style="text-align:center;padding:20px">' +
       '<p style="font-size:40px;margin-bottom:12px">📲</p>' +
@@ -1060,22 +1080,61 @@ function getInstallInstructionsHTML() {
       '<button class="pow-read-btn" onclick="closeModal()" style="margin-top:12px">👍 知道啦</button>' +
       '</div>';
   }
-  // Android / other instructions
+  if (isWeChat) {
+    return '<div style="text-align:center;padding:20px">' +
+      '<p style="font-size:40px;margin-bottom:12px">🔗</p>' +
+      '<p style="font-size:18px;margin-bottom:16px;font-family:var(--font-heading)">微信内无法直接安装</p>' +
+      '<div style="text-align:left;font-size:15px;line-height:2.5;color:var(--text-secondary);padding:0 10px">' +
+      '<p>1️⃣ 点击右上角 <b>···</b> 菜单</p>' +
+      '<p>2️⃣ 选择 <b>「在浏览器中打开」</b></p>' +
+      '<p>3️⃣ 在浏览器中按下方步骤操作 ⬇️</p>' +
+      '</div>' +
+      '<p style="margin-top:16px;font-size:13px;color:var(--text-muted)">建议用自带浏览器或 Chrome 打开效果最好 ✨</p>' +
+      '<button class="pow-read-btn" onclick="closeModal()" style="margin-top:12px">👍 知道啦</button>' +
+      '</div>';
+  }
+  // Huawei / Android instructions
+  var step1 = '点击右上角 <b>⋮ 菜单</b> 或 <b>☰</b>';
+  var step2 = '找到 <b>「添加到桌面」</b> 或 <b>「添加至桌面」</b>';
+  if (isHuawei) {
+    step1 = '点击底部中间 <b>☰ 菜单按钮</b>';
+    step2 = '找到 <b>「添加到桌面」</b>';
+  }
   return '<div style="text-align:center;padding:20px">' +
     '<p style="font-size:40px;margin-bottom:12px">📲</p>' +
-    '<p style="font-size:18px;margin-bottom:16px;font-family:var(--font-heading)">添加到手机桌面</p>' +
+    '<p style="font-size:18px;margin-bottom:16px;font-family:var(--font-heading)">' + browser + '浏览器 · 添加桌面</p>' +
     '<div style="text-align:left;font-size:15px;line-height:2.5;color:var(--text-secondary);padding:0 10px">' +
-    '<p>1️⃣ 点击浏览器右上角 <b>⋮ 菜单按钮</b></p>' +
-    '<p>2️⃣ 选择 <b>「添加到主屏幕」</b> 或 <b>「安装应用」</b></p>' +
-    '<p>3️⃣ 确认后点击 <b>「添加」</b></p>' +
+    '<p>1️⃣ ' + step1 + '</p>' +
+    '<p>2️⃣ ' + step2 + '</p>' +
+    '<p>3️⃣ 点击 <b>「添加」</b> 确认</p>' +
     '</div>' +
-    '<p style="margin-top:16px;font-size:13px;color:var(--text-muted)">桌面会出现萌学乐园图标，点击即可全屏使用 ✨</p>' +
+    '<p style="margin-top:16px;font-size:13px;color:var(--text-muted)">桌面出现萌学乐园图标就成功啦 ✨</p>' +
     '<button class="pow-read-btn" onclick="closeModal()" style="margin-top:12px">👍 知道啦</button>' +
     '</div>';
 }
 
-function doInstall() {
-  // Try native prompt first
+/** Main entry point — called from inline onclick on both buttons */
+function doInstallBtnClick(btnEl) {
+  // 1. Immediate visual feedback
+  if (btnEl) {
+    var originalText = btnEl.textContent;
+    btnEl.textContent = '⏳ 处理中...';
+    btnEl.style.opacity = '0.7';
+    btnEl.style.pointerEvents = 'none';
+    setTimeout(function() {
+      btnEl.textContent = originalText;
+      btnEl.style.opacity = '1';
+      btnEl.style.pointerEvents = 'auto';
+    }, 1500);
+  }
+
+  // 2. Already installed
+  if (isStandalone) {
+    showToast('✅ 已安装在桌面上了');
+    return;
+  }
+
+  // 3. Try deferredPrompt (native PWA install)
   if (deferredPrompt) {
     deferredPrompt.prompt();
     deferredPrompt.userChoice.then(function(result) {
@@ -1091,49 +1150,49 @@ function doInstall() {
     });
     return;
   }
-  // Show instructions modal as fallback
+
+  // 4. Show browser-specific instructions
   openModal('📲 添加到主屏幕', getInstallInstructionsHTML());
 }
 
+/** Entry point from JS event listeners (backward compat) */
+function doInstall() {
+  doInstallBtnClick(null);
+}
+
 function showInstallPrompt() {
-  if (isStandalone) return; // Already installed
+  if (isStandalone) return;
   if (installBanner) {
     if (isIOS) {
       installBanner.querySelector('.install-text').textContent = '点下方分享按钮 → 添加到主屏幕';
-      installBtn.textContent = '📲 如何添加';
+      if (installBtn) installBtn.textContent = '📲 如何添加';
     } else {
       installBanner.querySelector('.install-text').textContent = '把萌学乐园加到手机桌面吧 ✨';
-      installBtn.textContent = '📲 添加到主屏幕';
+      if (installBtn) installBtn.textContent = '📲 添加到主屏幕';
     }
-    // ALWAYS set click handler — smart enough to use native prompt or fallback
-    installBtn.onclick = doInstall;
     installBanner.classList.add('show');
   }
 }
 
-// Capture beforeinstallprompt (Android Chrome etc.)
+// Capture beforeinstallprompt
 window.addEventListener('beforeinstallprompt', function(e) {
   e.preventDefault();
   deferredPrompt = e;
-  // Refresh banner to show native install is available
   if (installBanner && !isIOS) {
     installBanner.querySelector('.install-text').textContent = '把萌学乐园加到手机桌面吧 ✨';
-    installBtn.textContent = '📲 一键安装';
-    installBtn.onclick = doInstall; // doInstall will use deferredPrompt.prompt()
+    if (installBtn) installBtn.textContent = '📲 一键安装';
     if (!installBanner.classList.contains('show')) {
       installBanner.classList.add('show');
     }
   }
 });
 
-// Also show after user has engaged with the app
 var installShown = false;
 window.addEventListener('appinstalled', function() {
   installBanner && installBanner.classList.remove('show');
   showToast('🎉 安装成功！');
 });
 
-// Show install prompt after 3 seconds of page load
 setTimeout(function() {
   if (!installShown && !isStandalone) {
     installShown = true;
@@ -1141,38 +1200,34 @@ setTimeout(function() {
   }
 }, 3000);
 
-// Show again after user has clicked around a bit
-var clickCount = 0;
+var installClickCount = 0;
 document.addEventListener('click', function() {
-  clickCount++;
-  if (clickCount === 5 && !installShown && !isStandalone) {
+  installClickCount++;
+  if (installClickCount === 5 && !installShown && !isStandalone) {
     installShown = true;
     showInstallPrompt();
   }
 });
 
-// Dismiss button
 if (installDismiss) {
   installDismiss.addEventListener('click', function() {
     installBanner.classList.remove('show');
-    // Show again in 2 minutes
     setTimeout(function() {
-      if (!isStandalone) {
-        installBanner.classList.add('show');
-      }
+      if (!isStandalone) installBanner.classList.add('show');
     }, 120000);
   });
 }
 
-// 我的页面安装按钮
-var mineInstallBtn = document.getElementById('mineInstallBtn');
+// Also bind JS listeners (redundant with inline onclick but safe)
 if (mineInstallBtn) {
   mineInstallBtn.addEventListener('click', function() {
-    if (isStandalone) {
-      showToast('✅ 已安装在桌面上了');
-      return;
-    }
+    if (isStandalone) { showToast('✅ 已安装在桌面上了'); return; }
     doInstall();
+  });
+}
+if (installBtn) {
+  installBtn.addEventListener('click', function() {
+    doInstallBtnClick(installBtn);
   });
 }
 
