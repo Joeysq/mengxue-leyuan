@@ -600,6 +600,13 @@ document.querySelectorAll('.char-voice').forEach(function(btn) {
   });
 });
 
+// ===== Profile Settings Lock =====
+document.querySelectorAll('.profile-item').forEach(function(item) {
+  item.addEventListener('click', function() {
+    showToast('\uD83D\uDD12 个人资料暂不可修改');
+  });
+});
+
 // ===== 思维训练 Logic =====
 var thinkPuzzles = [
   { seq: '🔴 🔵 🔴 🔵 🔴 ?', opts: ['🔵', '🔴', '🟡', '🟢'], ans: 0, hint: '红蓝交替出现，所以下一个是...' },
